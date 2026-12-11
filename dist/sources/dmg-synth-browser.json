@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "Tetorica DMG Synth",
   "productId": "tetorica-dmg-synth",
-  "version": "0.100.4",
+  "version": "0.100.5",
   "builder": {
     "name": "source-copy",
     "minify": false,
@@ -16,8 +16,8 @@
     {
       "path": "synth-dmg/synth.js",
       "sourcePath": "docs/synth-dmg/synth.js",
-      "bytes": 52841,
-      "sha256": "2f0710934de5c9ab83fda8e9cad2fbec38a6861f1c248e6ce598a2f7fd37301b",
+      "bytes": 53042,
+      "sha256": "22258da4c095bf0c6fdca115f3c55592665eff799b53042114c08f5c228d544c",
       "localImports": [
         "../synth-spu/spu_synth_visualizer.js",
         "../synth/reference_transport.js",
@@ -677,8 +677,8 @@
     {
       "path": "synth-dmg/editor.js",
       "sourcePath": "docs/synth-dmg/editor.js",
-      "bytes": 22263,
-      "sha256": "8559a51913dab30b5c0c1d0b3b01b5255eeb64ee4257199f20f880ddc131c88b",
+      "bytes": 22524,
+      "sha256": "c616934fe77666983e166327ec96d97cba31216f37adede9052efaddb7d6f37a",
       "localImports": [
         "../js/gameboy_wave_canvas.js",
         "./preset.js"
@@ -806,8 +806,8 @@
     {
       "path": "synth-dmg/synth.js",
       "sourcePath": "docs/synth-dmg/synth.js",
-      "bytes": 52841,
-      "sha256": "2f0710934de5c9ab83fda8e9cad2fbec38a6861f1c248e6ce598a2f7fd37301b",
+      "bytes": 53042,
+      "sha256": "22258da4c095bf0c6fdca115f3c55592665eff799b53042114c08f5c228d544c",
       "localImports": [
         "../synth-spu/spu_synth_visualizer.js",
         "../synth/reference_transport.js",
@@ -1317,8 +1317,8 @@
     },
     {
       "path": "docs/synth-dmg/README.md",
-      "bytes": 32442,
-      "sha256": "67fecd1ad1885024403448414e44459cb9c68771dd01fa1d1dd26876fb873fb5"
+      "bytes": 32550,
+      "sha256": "2766b4eaff612fa1c926349e954141c46057511f0b474ed7cbaa872350d7cc10"
     },
     {
       "path": "docs/synth-dmg/audio.js",
@@ -1382,8 +1382,8 @@
     },
     {
       "path": "docs/synth-dmg/editor.js",
-      "bytes": 22263,
-      "sha256": "8559a51913dab30b5c0c1d0b3b01b5255eeb64ee4257199f20f880ddc131c88b"
+      "bytes": 22524,
+      "sha256": "c616934fe77666983e166327ec96d97cba31216f37adede9052efaddb7d6f37a"
     },
     {
       "path": "docs/synth-dmg/index.html",
@@ -1447,8 +1447,8 @@
     },
     {
       "path": "docs/synth-dmg/synth.js",
-      "bytes": 52841,
-      "sha256": "2f0710934de5c9ab83fda8e9cad2fbec38a6861f1c248e6ce598a2f7fd37301b"
+      "bytes": 53042,
+      "sha256": "22258da4c095bf0c6fdca115f3c55592665eff799b53042114c08f5c228d544c"
     },
     {
       "path": "docs/synth-dmg/vendor/monaco/LICENSE",
@@ -1778,8 +1778,8 @@
   ],
   "sourceArchive": {
     "path": "sources/dmg-synth-browser-inputs.zip",
-    "bytes": 3570285,
-    "sha256": "1e7dc028470975490179afcb1c3fc69fcf1af6a026b14528a13d4caee35c5079"
+    "bytes": 3570466,
+    "sha256": "86c8e4087e36518267aae9b028c500092b6928f8c8a68cac7e8988cd7c1434cc"
   },
   "sourceCheck": {
     "inputs": 12,
