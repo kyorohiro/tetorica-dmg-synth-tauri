@@ -1,5 +1,5 @@
 {
-  "archive": "tetorica_dmg_synth_0.100.3_itch.zip",
+  "archive": "tetorica_dmg_synth_0.100.4_itch.zip",
   "files": {
     "LICENSE": "2d2e9213c170a9866c616fa85b6da993a6724e10befc61f468ed9bfb84c4691c",
     "README.md": "2979578765ad0c52e3db6ad1820b545cdcc8613de3e7915382b0006aa6d1387c",
@@ -86,8 +86,8 @@
     "sources/code-effects/tetorica_src/native/audio_effect/reverb.c": "983469a02979c04189b7e0ca6c3b1a3360f8ab8bb2cf34cfe1b3154a0b587d19",
     "sources/code-effects/tetorica_src/native/audio_effect/reverb.h": "a1f465433a8e70fcb2c8ad8b8634c88fb44918051f68f3714b63810ae7c87c60",
     "sources/code-effects/tetorica_src/native/audio_effect/sample.c": "9c6971c6ce67c97b639e036eb76edac7f3215544d7b978c6ce646a53a93fdb32",
-    "sources/dmg-synth-browser-inputs.zip": "9350de41f8d87ffb30e8fd43086b46733914c5ba8c38ce051231aa328309baf2",
-    "sources/dmg-synth-browser.json": "fd88fee6295c8d45f4ecaab8591d4d25cddb650b0c6219d8216cf6f2f8c43923",
+    "sources/dmg-synth-browser-inputs.zip": "1e7dc028470975490179afcb1c3fc69fcf1af6a026b14528a13d4caee35c5079",
+    "sources/dmg-synth-browser.json": "ed9279e7dfd7dfa6f6db751d967913ae30224a47d9f618e4138ed3a525659d92",
     "sources/gameboy-sdk/LICENSE": "d49c2f05a09d2d648c05a5af92240a5dc4059830bc29afbb8919c6d1ba76bf91",
     "sources/gameboy-sdk/RELEASE-MANIFEST.json": "692f337c90b13ec4dfd9c405cd8c900743882377ae14cfcc7cce985c8319a5b1",
     "sources/gameboy-sdk/scripts/build-wasm.sh": "caf6bd1688d21b48cf5c633aac9aa9398ad727b8b5445fca7aa37718d7dca33f",
@@ -116,7 +116,7 @@
     "synth-dmg/direct_sound.js": "628241150e595e8bb5f49a1f80a8947100bdd63bbdb66689b80466ec70541a87",
     "synth-dmg/editor.js": "8559a51913dab30b5c0c1d0b3b01b5255eeb64ee4257199f20f880ddc131c88b",
     "synth-dmg/index.html": "b3357d0f345e7790f380718e65f111704462b380c91890d2fb73f5de84658bd6",
-    "synth-dmg/instrument.js": "d0ae5bbb44e64af5409e706524329a40f2bc220450d819ea7ab10fcc9b9f5063",
+    "synth-dmg/instrument.js": "4c3abc8ff786a422f31bb2922e700b64df7338b4fc08b0b4b227dff84797e2a2",
     "synth-dmg/instrument_document_edit.js": "73b61ef72be6606e0e73521374ce36d1ccef16cf8de0b80c4cd8cc0b67bad925",
     "synth-dmg/preset.js": "00833ea822dedf9e5aaeb0af0a1a91379eca1edc3e2c3023137d94226f5f420b",
     "synth-dmg/processor.js": "54efeefeeab610d4a8dd66552154958a7f992fcfd3dc59ec1073bb5395d146b5",
@@ -127,7 +127,7 @@
     "synth-dmg/song_state.js": "5a699822367af8f7ec3c1af450a9409e1b7231a7e7341a7cfe4b659cc5262c7a",
     "synth-dmg/song_voice.js": "b3f17223a479c6ffebe80e0b89150c32a963a05ce289db5632ae8386b7b0faf0",
     "synth-dmg/synth.css": "be27c19bbbe13f22b3e35309dac27d1e1332b97fee43389d6f5aac4e660d7226",
-    "synth-dmg/synth.js": "dea29c2f04c75af53955e30def8c3d99d3ba904bea387da21a4049eb4aeb68c0",
+    "synth-dmg/synth.js": "2f0710934de5c9ab83fda8e9cad2fbec38a6861f1c248e6ce598a2f7fd37301b",
     "synth-dmg/vendor/monaco/LICENSE": "33e4ff1a06ef62ba21788ea162564ee8165269a24a9ce6ef301837447eab0ac6",
     "synth-dmg/vendor/monaco/README.md": "310322698c0266f19cfd71ccb0620b2c82958a4517cf140f1c32b39b28fe0ba3",
     "synth-dmg/vendor/monaco/ThirdPartyNotices.txt": "790537262fc78a764e121e6b92b959bcd3f5c310b47d9d9b9e92e17fe0af5336",
@@ -169,6 +169,6 @@
     "vgm_analyzer/gsf/skyemu-gsf.wasm": "483291e7f4588f10614ade0f8466fae58da4a9fcc0591053049dfc4bca5cc3e7",
     "vgm_analyzer/gsf/worker.js": "d0891b013fe133fc05e77511c86519d4b08a0934e1792e33181ccffb0b2ec9bc"
   },
-  "sha256": "638fa4f03908e1e68921ee4a0a37bd5c89a8d86a44dcc633404f0bd5e6e3178f",
-  "version": "sha256-638fa4f03908"
+  "sha256": "11a462799f4333a5381e797b0b053ab1a6e4d87c2c2cc21dabe2bbe7a4972cc7",
+  "version": "sha256-11a462799f43"
 }
