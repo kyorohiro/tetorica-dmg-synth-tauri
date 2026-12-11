@@ -243,18 +243,21 @@ JavaScript clock and does not promise sample-accurate or background execution.
 
 ## Hardware controls and the waveform editor
 
-Pulse Duty changes the square-wave width. Initial volume and hardware
-Envelope / Sweep edits are used on the next note, rather than restarting a
-held note. Envelope pace is a hardware code: 0 holds the initial volume;
+Pulse Duty changes the square-wave width. Pulse and Noise envelope edits write NR12, NR22 or NR42 immediately. A trigger loads the initial volume. Setting it to zero with direction Down switches off the DAC and silences the channel. CH1 Sweep pace, direction and shift write NR10 on edit. These register edits do not retrigger a held note. Envelope pace is a hardware code: 0 holds the initial volume;
 1–7 changes it at multiples of 1/64 second. It is a rising or falling volume
 envelope, not an ADSR editor.
 
-Wave has a single drawing canvas. Choose Sine / Triangle / Saw / Square, or
-draw the 32 samples yourself. Samples are integers from 0 to 15, matching the
-four-bit Wave RAM. A shape selection applies immediately; a drawing applies
-when you release the pointer. Interrupted strokes are discarded. Applying new
-Wave samples stops held notes so the RAM can be updated; play a key again to
-hear the result. There is no separate Apply button.
+Wave RAM holds 32 four-bit samples. Choose a shape or draw the samples.
+**On drag release** applies a drawing when the pointer is released and applies a
+shape button immediately. **Live** sends the latest edited waveform at most once
+per 50 ms during a stroke, then flushes the final shape on release.
+**Manual** keeps a draft until you press **Apply**. Files auto-apply and Save
+still control whether a common instrument edit reaches audio.
+An editor upload restarts a keyboard-held CH3 at its current pitch. Releasing
+that key stops it. Editing an idle channel leaves it silent. Restarting CH3
+resets its phase and can click. While Code owns CH3, a drawing is saved for
+the editor when Code stops and the sequence keeps playing its current wave.
+An explicit Code waveform upload still stops CH3.
 
 Wave level, Pulse Duty, Noise clock parameters and left / right routing can
 change while a note is held. Source, Duty, directions, Wave level and Noise

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "Tetorica DMG Synth",
   "productId": "tetorica-dmg-synth",
-  "version": "0.100.2",
+  "version": "wave-check",
   "builder": {
     "name": "source-copy",
     "minify": false,
@@ -16,8 +16,8 @@
     {
       "path": "synth-dmg/synth.js",
       "sourcePath": "docs/synth-dmg/synth.js",
-      "bytes": 51000,
-      "sha256": "aa18b1eb7c191741fcf106dff3e0ba79158fa1f90ca663bdb34748d64d511139",
+      "bytes": 50985,
+      "sha256": "501d05431e8313ce44b853757a0b202900a8c3262e5b270a9fb1fca26dfc4a18",
       "localImports": [
         "../synth-spu/spu_synth_visualizer.js",
         "../synth/reference_transport.js",
@@ -677,8 +677,8 @@
     {
       "path": "synth-dmg/editor.js",
       "sourcePath": "docs/synth-dmg/editor.js",
-      "bytes": 20591,
-      "sha256": "7829ec448707b471a804aae6d042d19d3a73518d84daa921c4ccc2936ff8aef8",
+      "bytes": 21986,
+      "sha256": "995ce63bb0857729147768cdaae3d983058d88f21f6c147f9059fa338440892c",
       "localImports": [
         "../js/gameboy_wave_canvas.js",
         "./preset.js"
@@ -687,8 +687,8 @@
     {
       "path": "synth-dmg/instrument.js",
       "sourcePath": "docs/synth-dmg/instrument.js",
-      "bytes": 22621,
-      "sha256": "e414e39259f985c672ebe7e459e5ecb9d2f4472801c52ea9f65b5d38cb43f436",
+      "bytes": 22316,
+      "sha256": "21ccaee7d9153a7e90e6a88d734c839999bfc5d8917b85a222e837b22ed4e38b",
       "localImports": [
         "../js/gameboysynth.js",
         "./channel_bank.js?v=dmg-unified-channel-1",
@@ -806,8 +806,8 @@
     {
       "path": "synth-dmg/synth.js",
       "sourcePath": "docs/synth-dmg/synth.js",
-      "bytes": 51000,
-      "sha256": "aa18b1eb7c191741fcf106dff3e0ba79158fa1f90ca663bdb34748d64d511139",
+      "bytes": 50985,
+      "sha256": "501d05431e8313ce44b853757a0b202900a8c3262e5b270a9fb1fca26dfc4a18",
       "localImports": [
         "../synth-spu/spu_synth_visualizer.js",
         "../synth/reference_transport.js",
@@ -1317,8 +1317,8 @@
     },
     {
       "path": "docs/synth-dmg/README.md",
-      "bytes": 31600,
-      "sha256": "e07e8e1c1edadeb68e798f75c37dd2027aa68872845bdc05c0e01b8ef366ef83"
+      "bytes": 32145,
+      "sha256": "2371fddd1e0d72887a43399bfb8a70844644557e62c6fa808849ca54c5596e1e"
     },
     {
       "path": "docs/synth-dmg/audio.js",
@@ -1382,18 +1382,18 @@
     },
     {
       "path": "docs/synth-dmg/editor.js",
-      "bytes": 20591,
-      "sha256": "7829ec448707b471a804aae6d042d19d3a73518d84daa921c4ccc2936ff8aef8"
+      "bytes": 21986,
+      "sha256": "995ce63bb0857729147768cdaae3d983058d88f21f6c147f9059fa338440892c"
     },
     {
       "path": "docs/synth-dmg/index.html",
-      "bytes": 22599,
-      "sha256": "e3d2637fa787650e0d0522aabaeeec66697848168b6f7a82fd1c59f4d939b6ec"
+      "bytes": 22592,
+      "sha256": "66d1fda18cdfe557996fd91cd2f09e67d00c4d6afd57f62df205f7d6ca811a13"
     },
     {
       "path": "docs/synth-dmg/instrument.js",
-      "bytes": 22621,
-      "sha256": "e414e39259f985c672ebe7e459e5ecb9d2f4472801c52ea9f65b5d38cb43f436"
+      "bytes": 22316,
+      "sha256": "21ccaee7d9153a7e90e6a88d734c839999bfc5d8917b85a222e837b22ed4e38b"
     },
     {
       "path": "docs/synth-dmg/instrument_document_edit.js",
@@ -1447,8 +1447,8 @@
     },
     {
       "path": "docs/synth-dmg/synth.js",
-      "bytes": 51000,
-      "sha256": "aa18b1eb7c191741fcf106dff3e0ba79158fa1f90ca663bdb34748d64d511139"
+      "bytes": 50985,
+      "sha256": "501d05431e8313ce44b853757a0b202900a8c3262e5b270a9fb1fca26dfc4a18"
     },
     {
       "path": "docs/synth-dmg/vendor/monaco/LICENSE",
@@ -1778,8 +1778,8 @@
   ],
   "sourceArchive": {
     "path": "sources/dmg-synth-browser-inputs.zip",
-    "bytes": 3568595,
-    "sha256": "23591270c7d3416b009e1fa350b32aca63da03ed7ab337d8016dd382cdaad3b7"
+    "bytes": 3569045,
+    "sha256": "583ec24584d9f72af5c29ed84ab89b84af2753756c67f0981484e8e5036b9be2"
   },
   "sourceCheck": {
     "inputs": 12,
