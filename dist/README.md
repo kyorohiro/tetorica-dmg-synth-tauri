@@ -28,7 +28,7 @@ control in Synth applies only that touched field across the relevant channels;
 it does not replace their other settings. A mixed-settings indication explains
 when the physical channels differ.
 
-**Auto update** is On by default. It updates the displayed physical-CH values;
+**Auto update** starts On. Change it beside a selected channel or in **Setting**. Both controls share one preference, which the browser remembers across sessions. It updates the displayed physical-CH values;
 Off freezes automatic observation; deliberate edits still update their touched
 fields. It does not change the selected CH, keyboard routing,
 Code execution or song playback. Use this same selector and Auto update control
@@ -276,9 +276,17 @@ layouts, the Pitch wheel and preset files are software performance tools.
 through a passive analyser branch. The display does not add a second speaker
 connection. Idle / hidden displays stop updating.
 
+**Mixer → DMG APU** adjusts keyboard, Code, VGM and the APU in GSF playback before Master.
+It starts at 28%, with unity gain at 100%. GBA Direct Sound starts at 100%.
+
+**GBA Direct Sound** shows FIFO A and B during GSF / miniGSF playback.
+Each FIFO displays its sample waveform, stereo routing, timer, hardware volume
+and left/right peak levels. Pause holds the display. The Direct Sound fader in
+Mixer adjusts both FIFOs before Master.
+
 Master ranges from **0 to 380%** and turns **orange above 100%**. It scales
 the output separately from the chip's authored volume / envelope settings,
-using the existing Game Boy source balance as its reference.
+after the Mixer faders.
 
 ## Reference VGM songs
 
@@ -369,7 +377,7 @@ Resume continues from the retained song position. Capture recreates configured
 registers for a new trigger; it does not recover game note history, length
 counters or the elapsed Envelope / Sweep phase.
 
-**Song channels · software mute** provides separate On / Off switches for
+**Mixer → Song channels · software mute** provides separate On / Off switches for
 CH1 Pulse (+ hardware Sweep), CH2 Pulse, CH3 Wave and CH4 Noise. Leave only the
 channels you want to hear On. This is a reference-playback output control:
 recorded registers, channel observation, paused keyboard audition, Code and Capture keep
@@ -384,8 +392,8 @@ generated PCM; the short pre-rendered buffer retains its old mix until consumed
 (also after Resume). Keeping those samples avoids skipping song time or
 resetting the oscillators, Envelope / Sweep and Noise state.
 
-The reference uses its own DMG APU, sharing the existing audio context, source
-balance, Master and output monitor. Master affects the song in real time. Starting
+The reference uses its own DMG APU, sharing the existing audio context, APU
+fader, Master and output monitor. Master affects the song in real time. Starting
 Code or importing a project stops the reference song. Loading an instrument
 keeps playback or Pause; edits in the paused **Synth** view keep the position.
 Repeated VGM loops are later work; this version plays the recorded command
@@ -397,6 +405,12 @@ dual/variant chips, different clocks, DAC streams/data blocks and other commands
 are rejected with a reason before acquiring audio. The shared parser does not
 implement Game Boy DAC stream target `0x13`; it is not silently skipped. Invalid
 or cancelled source validation keeps the previous playable song and instrument.
+
+During VGM playback, the DMG APU tab, CH selectors and Mixer channel buttons underline active voices. The indicators estimate gates from audible-timeline trigger writes, configured length and envelope, DAC enable, routing and software mute.
+
+## Play a GBA reference track
+
+Choose **Menu → Import → GBA · GSF / miniGSF / GSFLIB…**. Select a standalone GSF, or select a miniGSF together with its GSFLIB dependencies. You can import a missing library later and press Play again. The shared **Song** selector above the chip tabs lists these session tracks alongside project VGM/VGZ files. Use Play, Pause, Resume, Stop or the position slider for either format. Seeking in GSF reconstructs the driver state from the beginning. Mixer adjusts Direct Sound and DMG APU separately, and Master controls their combined output. The player uses [SkyEmu and the bundled dependency notices](https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/docs/vgm_analyzer/gsf/NOTICES.txt).
 
 ## Import sounds from VGM
 

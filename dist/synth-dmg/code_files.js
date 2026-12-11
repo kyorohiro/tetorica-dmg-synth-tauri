@@ -77,7 +77,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
   }
   const selected=make('p','dmgFilesSelected','');selected.className='dmg-files-path dmg-sr-only';selected.setAttribute('role','status');
   const tree=make('div','dmgFilesTree');tree.setAttribute('aria-label','Game Boy project files');
-  const info=make('p','dmgFilesStatus','Auto apply saves edits automatically. Turn it off to prepare changes, then Save. Importing a project never runs it.');info.className='dmg-files-status';info.setAttribute('role','status');
+  const info=make('p','dmgFilesStatus','');info.className='dmg-files-status';info.setAttribute('role','status');
   const fileInput=make('input','dmgFilesInput');fileInput.type='file';fileInput.multiple=true;fileInput.hidden=true;
   const projectInput=make('input','dmgProjectFileInput');projectInput.type='file';projectInput.accept='.zip,application/zip';projectInput.hidden=true;
   const dialog=make('dialog','dmgFileNameDialog'),form=make('form'),label=make('label','dmgFileNameLabel','File path'),nameInput=make('input','dmgFileNameInput');
@@ -724,7 +724,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
       candidate.importFiles([{path,type:'text',data:JSON.stringify(sound,null,2)+'\n'}]);candidate.saveFiles([path]);
       if(select){
         candidate.select(path);candidate.setActiveSoundPath(path);candidate.setSettings(sound);candidate.setSavedSettings(sound);
-        const applied=await applySettings(sound,{record:false,source:'save',load:false,applyAudio:true,displayPreset:sound,isCurrent:current});
+        const applied=await applySettings(sound,{record:false,source:'save',channelCopy:true,load:false,applyAudio:true,displayPreset:sound,isCurrent:current});
         if(applied===false||!current())return false;
       }
       if(!current())return false;

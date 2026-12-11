@@ -1,12 +1,13 @@
-import {createDefinitionViewer} from './playground_monaco_definitions.js?v=sid-timed-1';
-import { registerMonacoCompletions } from "./playground_monaco_completion.js?v=ps1-vab-api-1";
+import {createDefinitionViewer} from './playground_monaco_definitions.js?v=vsu-monaco';
+import { registerMonacoCompletions } from "./playground_monaco_completion.js?v=fm2610-code-monaco-1";
 import {selectPlaygroundDeclarations} from './playground_declarations.js?v=ps1-vab-api-1';
 // Asset loading must remain trusted while user liveLoop callbacks install the
 // execution guard over global fetch. Loading Monaco itself is still lazy.
 const nativeFetch=globalThis.fetch?.bind(globalThis);
 
 function registerMonacoHover(
-  monaco
+  monaco,
+  playgroundHints
 ) {
   monaco.languages.registerHoverProvider(
     "javascript",
@@ -20,7 +21,7 @@ function registerMonacoHover(
             position
           );
 
-        if (!word) {
+        if (!word || (!playgroundHints && ['fx', 'createTimeline'].includes(word.word))) {
           return null;
         }
 
@@ -64,7 +65,9 @@ function registerMonacoHover(
 }
 
 function registerMonacoSignatureHelp(
-  monaco
+  monaco,
+  chip,
+  playgroundHints
 ) {
   const signatures = [
     {
@@ -95,6 +98,7 @@ function registerMonacoSignatureHelp(
     },
     {
       prefixes: ["play(", "pg.play("],
+      playground: true,
       label:
         "play(note: string, options?: PlaygroundPlayOptions): Promise<void>",
       parameters: [
@@ -153,6 +157,7 @@ function registerMonacoSignatureHelp(
     },
     {
       prefixes: ["write("],
+      fm: true,
       label:
         "write(register: number, value: number): void",
       parameters: [
@@ -170,6 +175,7 @@ function registerMonacoSignatureHelp(
     },
     {
       prefixes: ["write("],
+      fm: true,
       label:
         "write(port: number, register: number, value: number): void",
       parameters: [
@@ -209,6 +215,7 @@ function registerMonacoSignatureHelp(
     },
     {
       prefixes: ["fm.write("],
+      fm: true,
       label:
         "fm.write(port: number, register: number, value: number): void",
       parameters: [
@@ -231,6 +238,7 @@ function registerMonacoSignatureHelp(
     },
     {
       prefixes: ["fm.setOperator("],
+      fm: true,
       label:
         "fm.setOperator(channel: number, operator: number, params: YM2612OperatorParams): void",
       parameters: [
@@ -275,6 +283,8 @@ function registerMonacoSignatureHelp(
 
         let bestMatch = null;
         for (const signature of signatures) {
+          if (signature.fm && (chip === 'vsu' || !playgroundHints)) continue;
+          if (signature.playground && !playgroundHints) continue;
           for (const prefix of signature.prefixes) {
             const index =
               linePrefix.lastIndexOf(
@@ -402,7 +412,7 @@ export async function registerMonacoPlaygroundGlobals(
   return libraryModels;
 }
 
-function loadMonacoLoader() {
+function loadMonacoLoader(loaderUrl) {
   return new Promise(
     (resolve, reject) => {
       if (
@@ -418,7 +428,7 @@ function loadMonacoLoader() {
           "script"
         );
       script.src =
-        "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js";
+        loaderUrl;
       script.onload = () => {
         resolve();
       };
@@ -436,37 +446,39 @@ function loadMonacoLoader() {
   );
 }
 
-export async function initializePlaygroundMonaco(
-  options
-) {
-  const {
-    editor,
-    editorHost,
-    getEditorValue,
-    setEditorNote,
-    setEditorAdapter,
-    onMonacoEditorReady,
-  } = options;
-
+async function checkJavaScriptWorker(monaco) {
+  const probe = monaco.editor.createModel('', 'javascript');
+  let timeout;
   try {
-    await loadMonacoLoader();
-  } catch (error) {
-    console.warn(error);
-    setEditorNote(
-      "Monaco editor could not load. Fallback textarea is active."
-    );
-    return;
+    const check = async () => {
+      const getWorker = await monaco.languages.typescript.getJavaScriptWorker();
+      const worker = await getWorker(probe.uri);
+      await worker.getSyntacticDiagnostics(probe.uri.toString());
+    };
+    await Promise.race([check(), new Promise((_, reject) => {
+      timeout = setTimeout(() => reject(new Error('Monaco JavaScript worker did not respond.')), 8000);
+    })]);
+  } finally {
+    clearTimeout(timeout);
+    probe.dispose();
   }
+}
 
-  try {
+let runtimePromise;
+export function loadMonacoRuntime(loaderUrl = "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js") {
+  if (window.monaco?.editor) return Promise.resolve(window.monaco);
+  if (!runtimePromise) runtimePromise = (async () => {
+    const base = new URL("../", loaderUrl).href;
+    const vs = new URL(".", loaderUrl).href.slice(0, -1);
+    await loadMonacoLoader(loaderUrl);
     await new Promise(
       (resolve, reject) => {
         window.MonacoEnvironment = {
           getWorkerUrl() {
             const workerSource =
               `
-                self.MonacoEnvironment = { baseUrl: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/" };
-                importScripts("https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/base/worker/workerMain.js");
+                self.MonacoEnvironment = { baseUrl: ${JSON.stringify(base)} };
+                importScripts(${JSON.stringify(vs + "/base/worker/workerMain.js")});
               `;
             return URL.createObjectURL(
               new Blob(
@@ -481,7 +493,7 @@ export async function initializePlaygroundMonaco(
 
         window.require.config({
           paths: {
-            vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs",
+            vs,
           },
         });
 
@@ -497,8 +509,26 @@ export async function initializePlaygroundMonaco(
       }
     );
 
-    const monaco =
-      window.monaco;
+    return window.monaco;
+  })().catch(error => { runtimePromise = undefined; throw error; });
+  return runtimePromise;
+}
+
+export async function initializePlaygroundMonaco(
+  options
+) {
+  const {
+    editor,
+    editorHost,
+    getEditorValue,
+    setEditorNote,
+    setEditorAdapter,
+    onMonacoEditorReady,
+    playgroundHints = true,
+  } = options;
+
+  try {
+    const monaco = await loadMonacoRuntime(options.monacoLoaderUrl);
     monaco.languages.typescript.javascriptDefaults.setEagerModelSync(
       true
     );
@@ -528,18 +558,24 @@ export async function initializePlaygroundMonaco(
         diagnosticCodesToIgnore: [
           1375,
           1378,
+          ...(options.allowTopLevelReturn ? [1108] : []),
         ],
       }
     );
-    registerMonacoCompletions(
-      monaco,
-      { listVirtualFiles: options.listVirtualFiles, chip:options.chip }
-    );
-    registerMonacoHover(monaco);
-    registerMonacoSignatureHelp(
-      monaco
-    );
+    if (!options.declarationsOnly) {
+      registerMonacoCompletions(
+        monaco,
+        { listVirtualFiles: options.listVirtualFiles, chip: options.chip, playgroundHints }
+      );
+      registerMonacoHover(monaco, playgroundHints);
+      registerMonacoSignatureHelp(
+        monaco,
+        options.chip,
+        playgroundHints
+      );
+    }
     const libraryModels = await registerMonacoPlaygroundGlobals(monaco, options.chip, options);
+    if (options.requireJavaScriptWorker) await checkJavaScriptWorker(monaco);
 
     const monacoModel = getModelForVirtualPath(
       options.getActiveVirtualPath?.() ?? '/index.js', getEditorValue()
@@ -622,7 +658,7 @@ export async function initializePlaygroundMonaco(
     let currentModel = monacoModel;
 
     function getModelForVirtualPath(path, source) {
-      const language = /\.json$/i.test(path) ? 'json' : /\.js$/i.test(path) ? 'javascript' : 'plaintext';
+      const language = /\.json$/i.test(path) ? 'json' : /\.m?js$/i.test(path) ? 'javascript' : 'plaintext';
       const uri = monaco.Uri.parse(
         `file:///project${path}`
       );
@@ -649,7 +685,7 @@ export async function initializePlaygroundMonaco(
         // Script models provide cross-file completion and definition lookup.
         // Preset JSON and other text get a model when opened in the editor.
         // Importing an instrument library therefore creates no JSON listeners.
-        if (file.type === "text" && /\.js$/i.test(file.path)) {
+        if (file.type === "text" && /\.m?js$/i.test(file.path)) {
           paths.add(file.path);
           const model = getModelForVirtualPath(
             file.path,

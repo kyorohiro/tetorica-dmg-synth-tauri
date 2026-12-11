@@ -10,33 +10,13 @@
   <title>Tetorica DMG Synth</title>
   <link rel="icon" type="image/webp" href="./tetorica_dmg_synth.webp">
   <link rel="apple-touch-icon" href="./tetorica_dmg_synth.webp">
-  <link rel="stylesheet" href="./synth-dmg/synth.css?v=dmg-timed-1">
+  <link rel="stylesheet" href="./synth-dmg/synth.css?v=dmg-compact-code-2">
 </head>
 <body>
   <main>
-    <header class="masthead">
-      <a class="laboratory-link" href="https://kyorohiro.github.io/hello_ymfm_wasm/index.html">Tetorica <span>Sound Laboratory</span></a>
-      <nav aria-label="Sound Laboratory">
-        <a href="https://kyorohiro.github.io/hello_ymfm_wasm/synth/index.html">FM2612 Synth</a>
-        <a href="https://kyorohiro.github.io/hello_ymfm_wasm/synth-spu/index.html">SPU Synth</a>
-        <a href="https://kyorohiro.github.io/hello_ymfm_wasm/playground/index.html?mode=gameboy">Playground</a>
-      </nav>
-    </header>
     <article class="synth-shell" aria-labelledby="synthTitle">
       <header class="synth-heading">
-        <div class="title-row">
-          <div class="product-identity">
-            <img class="product-icon" src="./tetorica_dmg_synth.webp" width="112" height="112" alt="" decoding="async">
-            <div class="product-copy">
-              <p class="eyebrow">PULSE · WAVE · NOISE</p>
-              <h1 id="synthTitle">Tetorica <span class="product-name">DMG Synth</span></h1>
-              <p class="description">Explore the sound. Draw a wave. Take the code.</p>
-            </div>
-          </div>
-          <span class="engine-badge">APU <span>ONE DMG APU</span></span>
-        </div>
         <div class="audio-toolbar">
-          <div class="transport-actions">
             <details id="synthMenu" class="synth-menu">
               <summary id="synthMenuButton" class="synth-icon-button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="synthMenuPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
               <div id="synthMenuPanel" class="synth-menu-panel">
@@ -53,6 +33,8 @@
                       <button id="cancelVgm" type="button" hidden>Cancel VGM import</button>
                       <p id="vgmStatus" class="subtext" role="status" aria-live="polite">Originals go to /vgm; extracted sounds go to /presets. Select a sound in Files to load it.</p>
                     </div>
+                    <button id="import-reference" type="button" data-close-synth-menu>GBA · GSF / miniGSF / GSFLIB…</button>
+                    <input id="reference-files" type="file" multiple class="file-input" accept=".gsf,.minigsf,.gsflib" aria-label="Choose GSF tracks and libraries">
                     <button id="loadPreset" type="button" data-close-synth-menu>Instrument · DMG JSON…</button>
                     <input id="presetFileInput" class="file-input" type="file" accept=".json,application/json" aria-label="Choose a Game Boy instrument preset to add to Files">
                     <div id="dmgMenuProjectImport"></div>
@@ -70,10 +52,27 @@
                 </section>
                 <section class="synth-menu-section">
                   <h2>Instrument</h2>
+                  <label class="instrument-name-control" for="instrumentName">Instrument name <input id="instrumentName" type="text" maxlength="80" value="Pulse" autocomplete="off"></label>
                   <div class="synth-menu-actions"><button id="resetPreset" type="button" data-close-synth-menu>Reset instrument</button></div>
                 </section>
+                <nav class="dmg-lab-links" aria-label="Sound Laboratory">
+                  <a href="https://kyorohiro.github.io/hello_ymfm_wasm/index.html">Tetorica Sound Laboratory</a>
+                  <a href="https://kyorohiro.github.io/hello_ymfm_wasm/synth/index.html">FM2612 Synth</a>
+                  <a href="https://kyorohiro.github.io/hello_ymfm_wasm/synth-spu/index.html">SPU Synth</a>
+                  <a href="https://kyorohiro.github.io/hello_ymfm_wasm/playground/index.html?mode=gameboy">Playground</a>
+                  <a href="https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/packages/fm2612/README.md#api-entry-points">API guide</a>
+                  <a href="https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/tetorica_src/runtime/gameboysynth.js">JavaScript source</a>
+                </nav>
+                <details class="dmg-about"><summary>About DMG Synth</summary>
+                  <p>One Game Boy APU: two Pulse channels, one Wave and one Noise. Pulse Sweep uses CH1 only. Round robin, pitch bend, waveform drawing and preset files are software tools. Hardware Envelope and Sweep are configured for the next trigger. VGM playback uses a separate APU through the same Master. GBS playback is not included.</p>
+                </details>
               </div>
             </details>
+            <div class="product-identity">
+              <img class="product-icon" src="./tetorica_dmg_synth.webp" width="32" height="32" alt="">
+              <h1 id="synthTitle">Tetorica <span class="product-name">DMG Synth</span></h1>
+            </div>
+          <div class="transport-actions">
             <button id="startAudio" class="primary" type="button">Enable audio</button>
             <button id="stopAudio" type="button">Stop all sound</button>
             <button id="dmgFilesToggle" type="button" aria-expanded="false" aria-controls="dmgFilesPanel">Files</button>
@@ -96,53 +95,81 @@
           <div id="synthExpandedVolumeSlot" hidden></div>
           <div id="synthExpandedTabsSlot" hidden></div>
           <div id="dmgSynthEditor">
-          <div id="dmgChipTabs" class="dmg-chip-tabs" role="tablist" aria-label="Sound chip">
-            <button id="dmgChipTab" type="button" role="tab" aria-selected="true" aria-controls="dmgSynthEditor" data-dmg-chip="gameboy">DMG APU</button>
-          </div>
-      <section id="dmgSongPlayer" class="dmg-song-player" aria-label="VGM reference song">
+      <section id="dmgSongPlayer" class="dmg-song-player" aria-label="Reference playback">
         <div class="dmg-song-transport">
-          <label for="dmgSongSelect">VGM <select id="dmgSongSelect" aria-label="VGM songs in Files"><option value="">No songs in /vgm</option></select></label>
+          <label for="dmgSongSelect">Song <select id="dmgSongSelect" aria-label="VGM and GSF tracks"><option value="">No songs in /vgm</option></select></label>
           <button id="dmgSongPlayButton" class="primary" type="button" disabled>Play</button>
           <button id="dmgSongStopButton" type="button" disabled>Stop</button>
-          <output id="dmgSongPosition" aria-label="Song position">0:00</output>
-          <details class="dmg-inline-help"><summary aria-label="About VGM reference playback">?</summary><p>Import a Game Boy VGM / VGZ from Menu → Import, or add it to Files. Extracted sounds are saved under /presets; choose one in Files to load it. Original bytes are saved under /vgm within the project size limit. Play uses a separate reference APU through the same Master. Song channels On / Off is a software playback mute. It does not change the recorded settings, channel view, paused keyboard audition or Capture. While playing, hand-played keys share the same channel mute. Changes reach the output after its short pre-rendered audio buffer; already queued sound is retained to keep the song position and APU phase intact. All four switches stay set across Stop, source changes and seeks in this session. Drag the position bar and release to seek; Arrow keys and Home / End also work. Seek keeps Play / Pause, and updates all four channels at the destination even with Auto update Off. Seeking from Stop prepares the position paused. Escape cancels a seek or an unfinished drag. Auto update follows the audible position; Off freezes all four channels, and Pause holds its exact position. Pause and select CH1–4 to audition that configured voice on the keyboard. Capture to Synth preserves the paused song and saves both your original and new sound in Files. While playing, select a CH to edit and play that same song channel; the next VGM write can change it again. Synth edits and loaded presets also update your authored sound without stopping the song. Select Synth during Pause to edit your sound, or a numbered CH to audition the frozen voice. Foreground playback targets 35 ms of lookahead; queued sound is retained. Finishing song disables new intervention once its final samples have been generated. Values are recorded register settings, not current hardware Envelope volume or Sweep progress.</p></details>
-        </div>
         <div class="dmg-song-seek">
           <input id="dmgSongSeek" type="range" min="0" max="0" step="0.01" value="0" aria-label="VGM song position in seconds" disabled>
-          <output id="dmgSongSeekPosition" for="dmgSongSeek">0:00.00</output>
+          <output hidden id="dmgSongSeekPosition" for="dmgSongSeek">0:00.00</output>
         </div>
+          <output id="dmgSongPosition" aria-label="Song position">0:00</output>
+          <button id="reference-play" type="button" disabled>Play</button>
+          <button id="reference-stop" type="button" disabled>Stop</button>
+          <input id="reference-seek" type="range" min="0" max="0" step=".01" value="0" aria-label="GSF song position in seconds" disabled>
+          <output id="reference-position"></output>
+          <details class="dmg-inline-help"><summary aria-label="About VGM reference playback">?</summary><p>Import a Game Boy VGM / VGZ from Menu → Import, or add it to Files. Extracted sounds are saved under /presets; choose one in Files to load it. Original bytes are saved under /vgm within the project size limit. Play uses a separate reference APU through the same Master. Mixer → Song channels controls the software playback mute. It does not change the recorded settings, channel view, paused keyboard audition or Capture. While playing, hand-played keys share the same channel mute. Changes reach the output after its short pre-rendered audio buffer; already queued sound is retained to keep the song position and APU phase intact. All four switches stay set across Stop, source changes and seeks in this session. Drag the position bar and release to seek; Arrow keys and Home / End also work. Seek keeps Play / Pause, and updates all four channels at the destination even with Auto update Off. Seeking from Stop prepares the position paused. Escape cancels a seek or an unfinished drag. Auto update follows the audible position; Off freezes all four channels, and Pause holds its exact position. Pause and select CH1–4 to audition that configured voice on the keyboard. Capture to Synth preserves the paused song and saves both your original and new sound in Files. While playing, select a CH to edit and play that same song channel; the next VGM write can change it again. Synth edits and loaded presets also update your authored sound without stopping the song. Select Synth during Pause to edit your sound, or a numbered CH to audition the frozen voice. Foreground playback targets 35 ms of lookahead; queued sound is retained. Finishing song disables new intervention once its final samples have been generated. Values are recorded register settings, not current hardware Envelope volume or Sweep progress.</p></details>
+        </div>
+
+        <select id="vgm-track" hidden></select><select id="reference-track" hidden></select>
+        <output id="reference-status" role="status"></output>
         <p id="dmgSongStatus" role="status">Import a VGM / VGZ to keep it in Files and play a reference song.</p>
-        <div class="dmg-song-channels" role="group" aria-label="VGM song channels, software playback mute">
-          <span>Song channels · software mute</span>
-          <div class="dmg-song-channel-buttons">
-            <button id="dmgSongChannel1Toggle" type="button" data-dmg-song-channel="0" aria-pressed="true">CH1 · Pulse · On</button>
-            <button id="dmgSongChannel2Toggle" type="button" data-dmg-song-channel="1" aria-pressed="true">CH2 · Pulse · On</button>
-            <button id="dmgSongChannel3Toggle" type="button" data-dmg-song-channel="2" aria-pressed="true">CH3 · Wave · On</button>
-            <button id="dmgSongChannel4Toggle" type="button" data-dmg-song-channel="3" aria-pressed="true">CH4 · Noise · On</button>
-          </div>
-        </div>
         <p id="dmgSongAuditionStatus" role="status"></p>
       </section>
+          <div id="dmgChipTabs" class="dmg-chip-tabs" role="tablist" aria-label="Sound chip">
+            <button id="dmgChipTab" type="button" role="tab" aria-selected="true" aria-controls="dmgApuPanel" data-dmg-chip="gameboy">DMG APU</button>
+            <button id="directSoundTab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="directSoundPanel" data-dmg-chip="direct-sound">GBA Direct Sound</button>
+            <button id="dmgMixerTab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="dmgMixerPanel" data-dmg-chip="mixer">Mixer</button>
+            <button id="dmgSettingTab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="dmgSettingPanel" data-dmg-chip="setting">Setting</button>
+          </div>
+          <div id="directSoundPanel" role="tabpanel" aria-labelledby="directSoundTab" hidden>
 
-      <section id="dmgChannelTools" class="dmg-code-live-tools" aria-label="Channel selection">
-        <div class="dmg-live-controls">
-          <label for="dmgChannelSelect">Channel <select id="dmgChannelSelect"><option value="synth">Synth (Round robin)</option><option value="0">CH1 · Pulse</option><option value="1">CH2 · Pulse</option><option value="2">CH3 · Wave</option><option value="3">CH4 · Noise</option></select></label>
-          <label><input id="dmgAutoUpdate" type="checkbox" checked> Auto update</label>
-          <button id="dmgSongCaptureButton" type="button" disabled hidden>Capture to Synth</button>
-          <details class="dmg-inline-help"><summary aria-label="About channel selection">?</summary><p>One selection controls the displayed settings and keyboard. Synth uses your instrument's source pool in round robin. CH1 / CH2 are Pulse, CH3 is Wave and CH4 is Noise. Selecting a channel never copies settings or restarts Code or the song. Edit a CH to change only its touched fields. Synth edits share the touched field with its compatible channels; different CH settings stay distinct until edited. While VGM plays, knobs and keyboard directly share its four channels. Later recorded writes can change the same value or trigger again. Numbered-CH edits are temporary; Synth controls and loaded presets also update your authored sound. Pause freezes the numbered-CH controls for audition; Capture to Synth keeps that sound. VGM and Code are exclusive automatic sources, and both allow hand controls alongside them. Auto update refreshes the selected view; Off freezes automatic observation without changing the channel or keyboard route; deliberate edits appear immediately in only their touched fields while queued audio catches up. Other fields keep following the audible song. Code and Keyboard are views of the same running program. The latest Key On owns a physical channel. Wave RAM changes can end a Wave note. Save sound keeps the selected Synth channel as a single preset; VGM sounds must be captured first. Per-CH variations are session settings, not a new four-channel preset format.</p></details>
-        </div>
-        <p id="dmgChannelStatus" role="status">Synth · Round robin · edit and play.</p>
-        <p id="dmgChannelReadout"></p>
-      </section>
+            <fieldset><legend>FIFO A</legend>
+              <div class="gsf-fifo">
+                <span>Idle</span>
+                <canvas width="400" height="54" aria-label="GSF FIFO A sample waveform"></canvas>
+              </div>
+            </fieldset>
+            <fieldset><legend>FIFO B</legend>
+              <div class="gsf-fifo">
+                <span>Idle</span>
+                <canvas width="400" height="54" aria-label="GSF FIFO B sample waveform"></canvas>
+              </div>
+            </fieldset>
+          </div>
+          <div id="dmgMixerPanel" role="tabpanel" aria-labelledby="dmgMixerTab" hidden>
+            <label class="master-control" for="dmgApuVolume">DMG APU
+              <input id="dmgApuVolume" type="range" min="0" max="3.8" step="0.01" value="0.28">
+              <output id="dmgApuVolumeValue" for="dmgApuVolume">28%</output>
+            </label>
+            <label class="master-control" for="directSoundVolume">GBA Direct Sound
+              <input id="directSoundVolume" type="range" min="0" max="3.8" step="0.01" value="1">
+              <output id="directSoundVolumeValue" for="directSoundVolume">100%</output>
+            </label>
+            <div class="dmg-song-channels" role="group" aria-label="Song channels, software playback mute">
+              <span>Song channels · software mute</span>
+              <div class="dmg-song-channel-buttons">
+                <button id="dmgSongChannel1Toggle" type="button" data-dmg-song-channel="0" aria-pressed="true">CH1 · Pulse · On</button>
+                <button id="dmgSongChannel2Toggle" type="button" data-dmg-song-channel="1" aria-pressed="true">CH2 · Pulse · On</button>
+                <button id="dmgSongChannel3Toggle" type="button" data-dmg-song-channel="2" aria-pressed="true">CH3 · Wave · On</button>
+                <button id="dmgSongChannel4Toggle" type="button" data-dmg-song-channel="3" aria-pressed="true">CH4 · Noise · On</button>
+              </div>
+            </div>
+          </div>
+          <div id="dmgSettingPanel" role="tabpanel" aria-labelledby="dmgSettingTab" hidden>
+            <label><input id="dmgSettingAutoUpdate" type="checkbox" checked> Auto update channel values</label>
+          </div>
+          <div id="dmgApuPanel" role="tabpanel" aria-labelledby="dmgChipTab">
+
 
       <section class="spu-monitor gb-monitor" aria-label="Instrument display">
-        <div class="visual-mode-controls" role="group" aria-label="Audio visualization">
-          <button type="button" data-visual-mode="waveform" aria-pressed="true">Waveform</button>
-          <button type="button" data-visual-mode="spectrum" aria-pressed="false">Spectrum</button>
-        </div>
-        <p id="visualizerDescription">Live output after Master volume.</p>
         <div class="monitor-body">
           <div class="monitor-plot">
+            <div class="visual-mode-controls" role="group" aria-label="Audio visualization">
+              <button type="button" data-visual-mode="waveform" aria-pressed="true">Waveform</button>
+              <button type="button" data-visual-mode="spectrum" aria-pressed="false">Spectrum</button>
+            </div>
             <canvas id="outputCanvas" width="900" height="220" role="img" aria-label="Live DMG audio visualization"></canvas>
           </div>
           <label class="monitor-pitch" for="pitchBend" title="Software pitch bend, ±2 semitones. Release to return to center. Noise does not follow note pitch.">
@@ -153,15 +180,28 @@
         </div>
       </section>
 
-      <section class="instrument-workspace gb-workspace" aria-label="Instrument editor">
-        <div class="section-heading"><h2>Sound source</h2><p id="voiceCapacity" role="status">Pulse · 2 voices · round robin</p></div>
-        <div id="voiceEditor"></div>
+      <section id="dmgChannelTools" class="dmg-code-live-tools" aria-label="Channel selection">
+        <div class="dmg-live-controls">
+          <div id="dmgChannelSelect" role="tablist" aria-label="Edit and play channel">
+            <button type="button" id="dmgVoiceTab0" value="synth" role="tab" aria-controls="dmgVoicePanel" tabindex="0" aria-selected="true" title="Use the instrument’s round-robin channel allocation">Synth (Auto)</button>
+            <button type="button" id="dmgVoiceTab1" value="0" role="tab" aria-controls="dmgVoicePanel" tabindex="-1" aria-selected="false">CH1 Pulse + Sweep</button>
+            <button type="button" id="dmgVoiceTab2" value="1" role="tab" aria-controls="dmgVoicePanel" tabindex="-1" aria-selected="false">CH2 Pulse</button>
+            <button type="button" id="dmgVoiceTab3" value="2" role="tab" aria-controls="dmgVoicePanel" tabindex="-1" aria-selected="false">CH3 Wave</button>
+            <button type="button" id="dmgVoiceTab4" value="3" role="tab" aria-controls="dmgVoicePanel" tabindex="-1" aria-selected="false">CH4 Noise</button>
+          </div>
+          <button id="dmgSongCaptureButton" type="button" disabled hidden>Capture to Synth</button>
+          <details class="dmg-inline-help"><summary aria-label="About channel selection">?</summary><p>One selection controls the displayed settings and keyboard. Synth uses your instrument's source pool in round robin. CH1 / CH2 are Pulse, CH3 is Wave and CH4 is Noise. Selecting a channel never copies settings or restarts Code or the song. Edit a CH to change only its touched fields. Synth edits share the touched field with its compatible channels; different CH settings stay distinct until edited. While VGM plays, knobs and keyboard directly share its four channels. Later recorded writes can change the same value or trigger again. Numbered-CH edits are temporary; Synth controls and loaded presets also update your authored sound. Pause freezes the numbered-CH controls for audition; Capture to Synth keeps that sound. VGM and Code are exclusive automatic sources, and both allow hand controls alongside them. Auto update refreshes the selected view; Off freezes automatic observation without changing the channel or keyboard route; deliberate edits appear immediately in only their touched fields while queued audio catches up. Other fields keep following the audible song. Code and Keyboard are views of the same running program. The latest Key On owns a physical channel. Wave RAM changes can end a Wave note. Save sound keeps the selected Synth channel as a single preset; VGM sounds must be captured first. Per-CH variations are session settings, not a new four-channel preset format.</p></details>
+        </div>
+        <div id="dmgVoicePanel" role="tabpanel" aria-labelledby="dmgVoiceTab0">
+          <p id="dmgChannelStatus" role="status" hidden>Synth · Round robin · edit and play.</p>
+          <div id="dmgSourceControls"></div>
+          <p id="dmgChannelReadout"></p>
+          <div id="voiceEditor"></div>
+        </div>
       </section>
 
-      <section class="instrument-toolbar" aria-label="Instrument files">
-        <label class="instrument-name-control" for="instrumentName">Instrument name <input id="instrumentName" type="text" maxlength="80" value="Pulse" autocomplete="off"></label>
-        <textarea id="codeOutput" readonly spellcheck="false" rows="8" aria-label="Generated instrument JavaScript" hidden></textarea>
-      </section>
+      <textarea id="codeOutput" readonly spellcheck="false" rows="8" aria-label="Generated instrument JavaScript" hidden></textarea>
+          </div>
           </div>
 
       <section id="synthInputSection" class="keyboard-section dmg-input-section" aria-labelledby="keyboardHeading" data-input-mode="keyboard">
@@ -195,25 +235,24 @@
         </div>
         <div id="synthCodePanel" class="dmg-code-panel" role="tabpanel" aria-labelledby="synthInputCodeTab" hidden>
           <div class="dmg-code-toolbar"><button id="synthCodeRunButton" class="primary" type="button">Run</button><button id="synthCodeApplyButton" type="button" disabled>Apply</button><button id="synthCodeStopButton" type="button" disabled>Stop</button><span id="synthCodeState" role="status">Idle</span></div>
-          <p class="gb-help dmg-code-caption">Software performance · the same DMG APU as the controls above. Run: Ctrl/Cmd+Enter · Apply: Ctrl/Cmd+Shift+Enter.</p>
+
           <div id="synthCodeEditorHost" class="dmg-code-editor-host"></div>
           <textarea id="synthCodeEditor" class="dmg-code-editor" spellcheck="false" aria-label="DMG performance JavaScript" rows="12" readonly></textarea>
-          <p id="synthCodeEditorNote" class="gb-help">Code is saved in Files. Loading a project never runs it automatically.</p>
+
           <pre id="synthCodeError" class="dmg-code-error" role="alert"></pre>
-          <details class="dmg-code-console"><summary>Console</summary><pre id="synthCodeLog" aria-live="polite"></pre></details>
-          <details class="dmg-inline-help"><summary aria-label="About DMG Code">?</summary><p>Use <code>const dmg = await useSoundChip("gameboy")</code> and await its methods. CH1 / CH2 are Pulse, CH3 is Wave, CH4 is Noise. Use <code>dmg.keyOn(CH4)</code> for Noise, which has no musical note pitch. Run starts fresh; Apply keeps context and named loops. Stop fades the software output and restores your edited sound and Wave RAM. Wave uploads stop CH3; trigger it again afterward. Timing, keyboard allocation, Pitch and liveFx are software features. Hardware Envelope and Sweep remain APU features.</p></details>
+          <div class="dmg-code-foot">
+            <details class="dmg-code-console"><summary>Console</summary><pre id="synthCodeLog" aria-live="polite"></pre></details>
+          <details class="dmg-inline-help"><summary aria-label="About DMG Code">?</summary><p id="synthCodeEditorNote" class="gb-help">Code is saved in Files. Loading a project never runs it automatically.</p><p class="gb-help dmg-code-caption">Software performance · the same DMG APU as the controls above. Run: Ctrl/Cmd+Enter · Apply: Ctrl/Cmd+Shift+Enter.</p><p>Use <code>const dmg = await useSoundChip("gameboy")</code> and await its methods. CH1 / CH2 are Pulse, CH3 is Wave, CH4 is Noise. Use <code>dmg.keyOn(CH4)</code> for Noise, which has no musical note pitch. Run starts fresh; Apply keeps context and named loops. Stop fades the software output and restores your edited sound and Wave RAM. Wave uploads stop CH3; trigger it again afterward. Timing, keyboard allocation, Pitch and liveFx are software features. Hardware Envelope and Sweep remain APU features.</p></details>
+          </div>
         </div>
       </section>
         <div id="synthExpandedCodeSlot" class="dmg-expanded-code" hidden></div>
         </div>
       </div>
-      <footer>
-        <p>One Game Boy APU: two Pulse channels, one Wave and one Noise. Pulse Sweep uses CH1 only. Round robin, Pitch bend, waveform drawing and preset files are software performance tools. Hardware Envelope and Sweep are configured for the next trigger. Reference VGM playback uses a separate APU through the same Master. GBS song playback is not included.</p>
-        <div><a href="https://kyorohiro.github.io/hello_ymfm_wasm/playground/index.html?mode=gameboy">Open Playground</a> · <a href="https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/packages/fm2612/README.md#api-entry-points">API guide</a> · <a href="https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/tetorica_src/runtime/gameboysynth.js">JavaScript source</a></div>
-      </footer>
+
     </article>
     <noscript><p class="noscript-message">Enable JavaScript to play this synthesizer.</p></noscript>
   </main>
-  <script type="module" src="./synth-dmg/synth.js?v=dmg-timed-1"></script>
+  <script type="module" src="./synth-dmg/synth.js?v=dmg-channel-buttons-1"></script>
 </body>
 </html>

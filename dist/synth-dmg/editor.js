@@ -1,9 +1,10 @@
+import {drawGameboyWave} from '../js/gameboy_wave_canvas.js';
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026 kyorohiro.
 import {createDefaultPreset, readPreset, waveShape} from './preset.js';
 
 /** A passive editor. Editing never creates an audio device. */
-export function createEditor({root, onChange = () => {}, onError = () => {}}) {
+export function createEditor({root, sourceControls, onChange = () => {}, onError = () => {}}) {
   const doc = root.ownerDocument, win = doc.defaultView ?? globalThis;
   const cleanups = [], fields = new Map(), pointerControls = new WeakSet(), cancelGestures=[];
   let dragging=0;
@@ -180,9 +181,9 @@ export function createEditor({root, onChange = () => {}, onError = () => {}}) {
     help(parent, 'Initial volume and envelope settings apply on the next note. Pace is a hardware code: 1–7 steps at multiples of 1/64 second; 0 holds the initial level. This is not an ADSR envelope.');
   }
   const body = make('div', 'gb-editor'); root.append(body);
-  const sourceBar = make('div', 'gb-source-bar'); body.append(sourceBar);
+  const sourceBar = make('div', 'gb-source-bar'); (sourceControls ?? body).append(sourceBar);
   const sourceControl=select(sourceBar, 'Source', 'source', [['pulse', 'Pulse'], ['wave', 'Wave'], ['noise', 'Noise']], value => value.source, (value, source) => {value.source = source;});
-  const sourceHint = make('p'); sourceBar.append(sourceHint);
+  sourceBar.querySelector('#sourceLabel').classList.add('dmg-sr-only');
 
   const pulse = card('Pulse · hardware square waves'), pulseFields = group(pulse);
   select(pulseFields, 'Duty', 'pulseDuty', [[.125, '12.5%'], [.25, '25%'], [.5, '50%'], [.75, '75%']], value => value.pulse.duty, (value, duty) => {value.pulse.duty = Number(duty);});
@@ -233,25 +234,7 @@ export function createEditor({root, onChange = () => {}, onError = () => {}}) {
   checkbox(pan, 'Right', 'panRight', value => value.pan.right, (value, enabled) => {value.pan.right = enabled;});
 
   function drawWave(samples = preset.wave.samples) {
-    const context = canvas.getContext('2d'); if (!context) return;
-    const {width, height} = canvas, margin = 17, top = 18, bottom = height - 25, step = (width - 2 * margin) / 32;
-    context.fillStyle = '#283427'; context.fillRect(0, 0, width, height);
-    context.strokeStyle = '#546347'; context.lineWidth = 1;
-    for (let index = 0; index <= 32; index++) {
-      const x = margin + index * step; context.beginPath(); context.moveTo(x, top); context.lineTo(x, bottom); context.stroke();
-    }
-    for (const level of [0, 5, 10, 15]) {
-      const y = bottom - level / 15 * (bottom - top); context.beginPath(); context.moveTo(margin, y); context.lineTo(width - margin, y); context.stroke();
-    }
-    context.fillStyle = '#c7d6ac'; context.font = '12px sans-serif'; context.fillText('15', 2, top + 4); context.fillText('0', 6, bottom + 4);
-    context.fillText('WAVE RAM · 32 × 4-bit', margin, height - 7);
-    context.strokeStyle = '#c6dd95'; context.lineWidth = 2.5; context.beginPath();
-    for (let index = 0; index < 32; index++) {
-      const x = margin + index * step, y = bottom - samples[index] / 15 * (bottom - top);
-      if (!index) context.moveTo(x, y); else context.lineTo(x, y);
-      context.lineTo(x + step, y);
-    }
-    context.stroke();
+    drawGameboyWave(canvas, samples);
   }
   function point(event) {
     const rect = canvas.getBoundingClientRect(), x = (event.clientX - rect.left) / rect.width * canvas.width, y = (event.clientY - rect.top) / rect.height * canvas.height;
@@ -318,12 +301,10 @@ export function createEditor({root, onChange = () => {}, onError = () => {}}) {
       if (input.setDisabled) input.setDisabled(!preset.pulse.sweep.enabled||liveChannel!==null&&liveChannel!==0);
       else input.disabled = !preset.pulse.sweep.enabled||liveChannel!==null&&liveChannel!==0;
     }
-    sourceHint.textContent = preset.source === 'pulse' ? (preset.pulse.sweep.enabled ? 'CH1 · one voice with hardware Sweep.' : 'CH1 + CH2 · two voices in round robin.') : preset.source === 'wave' ? 'CH3 · one voice, with your own Wave RAM.' : 'CH4 · one noise voice. Keys trigger; they do not change pitch.';
-    if(liveChannel!==null)sourceHint.textContent=liveOrigin==='VGM'?`VGM CH ${liveChannel+1} · read-only sent / configured ${preset.source} settings.`:`${liveOrigin} CH ${liveChannel+1} · edit this physical channel. Choose another CH above to change source.`;
     const high = preset.pulse.duty * 80; let path = '';
     for (let index = 0; index < 4; index++) {const x = index * 80; path += `${index ? 'L' : 'M'}${x} 10 L${x + high} 10 L${x + high} 36 L${x + 80} 36 `;}
     pulsePath.setAttribute('d', path); resizeWave(); drawWave(stroke?.samples);
-    if (!stroke) waveReadout.textContent = '32 samples · 4-bit levels · draw, then release to apply';
+    if (!stroke) waveReadout.textContent = liveOrigin==='GSF'?'GSF Wave RAM · 32 samples · 4-bit levels':'32 samples · 4-bit levels · draw, then release to apply';
   }
   render();
   return {
@@ -335,6 +316,6 @@ export function createEditor({root, onChange = () => {}, onError = () => {}}) {
       preset = next; liveChannel = channel; liveOrigin = origin; render();
     },
     isInteracting:()=>Boolean(stroke||dragging),
-    dispose() {if (disposed) return; disposed = true; stroke = null; for (const cleanup of cleanups) cleanup(); body.remove();},
+    dispose() {if (disposed) return; disposed = true; stroke = null; for (const cleanup of cleanups) cleanup(); sourceBar.remove(); body.remove();},
   };
 }
