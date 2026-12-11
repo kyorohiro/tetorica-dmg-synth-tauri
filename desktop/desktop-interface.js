@@ -50,7 +50,7 @@
   // used by FM2612 / SPU, using the DMG app's palette.
   function ensureToolbarHost() {
     if (document.getElementById('synthDesktopTools')) return;
-    const title = document.querySelector('.title-row');
+    const title = document.querySelector('.title-row') || document.querySelector('.audio-toolbar');
     if (!title) return;
     const host = document.createElement('div'); host.id = 'synthDesktopTools';
     const pin = document.createElement('button');
