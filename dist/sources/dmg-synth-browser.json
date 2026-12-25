@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "Tetorica DMG Synth",
   "productId": "tetorica-dmg-synth",
-  "version": "0.100.6",
+  "version": "0.100.7",
   "builder": {
     "name": "source-copy",
     "minify": false,
@@ -16,17 +16,17 @@
     {
       "path": "synth-dmg/startup.js",
       "sourcePath": "docs/synth-dmg/startup.js",
-      "bytes": 647,
-      "sha256": "f83a2b46885395bed7bb138caf45acca4076c755c9c661eb203c1c864236c50b",
+      "bytes": 650,
+      "sha256": "18c8970e40a67f50582f19df516926b6bcb31c8cf59f27319e1f90cea29e4047",
       "localImports": [
-        "./synth.js?v=dmg-gbs-1"
+        "./synth.js?v=dmg-stream-1"
       ]
     },
     {
       "path": "synth-dmg/synth.js",
       "sourcePath": "docs/synth-dmg/synth.js",
-      "bytes": 60448,
-      "sha256": "5be53ad41128831465314b1eb27b0e64a86e3cdde8147216695a5847e0d3506e",
+      "bytes": 60442,
+      "sha256": "e974d2d6bb017237853d7c689a848e336cfa08393dc9b8a0156ea5e0a76b42bd",
       "localImports": [
         "../synth-spu/spu_synth_visualizer.js",
         "../synth/reference_transport.js",
@@ -47,7 +47,7 @@
         "./instrument_document_edit.js",
         "./preset.js",
         "./song_audition.js?v=dmg-vgm-manual-1",
-        "./song_controls.js?v=dmg-gbs-1",
+        "./song_controls.js?v=dmg-stream-1",
         "./song_voice.js?v=dmg-vgm-manual-1",
         "./vgm_library.js?v=dmg-vgm-manual-1"
       ]
@@ -72,15 +72,6 @@
       "sha256": "d0891b013fe133fc05e77511c86519d4b08a0934e1792e33181ccffb0b2ec9bc",
       "localImports": [
         "./renderer.js"
-      ]
-    },
-    {
-      "path": "vgm_analyzer/gbs/worker.js",
-      "sourcePath": "docs/vgm_analyzer/gbs/worker.js",
-      "bytes": 297,
-      "sha256": "087638cde20c4954ee8f6a127b43329934efc3bad7519dcad859045598f30fab",
-      "localImports": [
-        "./driver.js"
       ]
     },
     {
@@ -741,10 +732,19 @@
     {
       "path": "synth-dmg/gbs.js",
       "sourcePath": "docs/synth-dmg/gbs.js",
-      "bytes": 2203,
-      "sha256": "4fac8bfd73430b1a147260776eb629949d23ca20a934e82c9beda210a9d9a5e7",
+      "bytes": 1308,
+      "sha256": "98d5a8050780ab4fe99f83d3e7fe1314816d721d8a87cd8c68e60fe51f9ba6c9",
       "localImports": [
         "../playground/vendor/fflate.js",
+        "../vgm_analyzer/gbs/driver.js"
+      ]
+    },
+    {
+      "path": "synth-dmg/gbs_parser.js",
+      "sourcePath": "docs/synth-dmg/gbs_parser.js",
+      "bytes": 936,
+      "sha256": "79845c7acae29c1b2aab62b07b62a6bcf6f9399eb3fb2ceb9e6a5723e2b15d23",
+      "localImports": [
         "../vgm_analyzer/gbs/driver.js"
       ]
     },
@@ -810,12 +810,11 @@
     {
       "path": "synth-dmg/song_controls.js",
       "sourcePath": "docs/synth-dmg/song_controls.js",
-      "bytes": 20785,
-      "sha256": "65192fa57441c0d081fc8eff29ce5b3b9ec151f24236e2d6cffce50a3a205c23",
+      "bytes": 20724,
+      "sha256": "5552fb90f47993e78308e469fb4b4f45f09fa0f699aaf9c7da0a137919192ac3",
       "localImports": [
         "./code_project.js?dmg-json-code=1",
-        "./gbs.js",
-        "./song_preview.js?v=dmg-gbs-1",
+        "./song_preview.js?v=dmg-stream-1",
         "./song_voice.js"
       ]
     },
@@ -835,8 +834,8 @@
     {
       "path": "synth-dmg/song_preview.js",
       "sourcePath": "docs/synth-dmg/song_preview.js",
-      "bytes": 35761,
-      "sha256": "137d647c6fd7742191273c6d409d2ec3d0f1cafb211b76e9d0f4eba7d04aa73c",
+      "bytes": 36010,
+      "sha256": "8d993f8ef26368ca029dfd86016f61c478d05de41835dd5735d49c7c850f4550",
       "localImports": [
         "../generated/gameboy_apu_wasm.js",
         "../js/gameboyapuaudioengine.js",
@@ -845,6 +844,7 @@
         "../js/ym2612vgm.js",
         "./code_live.js?v=dmg-vgm-manual-1",
         "./code_parameter_edit.js",
+        "./gbs_parser.js",
         "./song_cache.js",
         "./song_interaction.js?v=dmg-gbs-1",
         "./song_state.js?v=dmg-gbs-1",
@@ -871,10 +871,10 @@
     {
       "path": "synth-dmg/startup.js",
       "sourcePath": "docs/synth-dmg/startup.js",
-      "bytes": 647,
-      "sha256": "f83a2b46885395bed7bb138caf45acca4076c755c9c661eb203c1c864236c50b",
+      "bytes": 650,
+      "sha256": "18c8970e40a67f50582f19df516926b6bcb31c8cf59f27319e1f90cea29e4047",
       "localImports": [
-        "./synth.js?v=dmg-gbs-1"
+        "./synth.js?v=dmg-stream-1"
       ]
     },
     {
@@ -889,8 +889,8 @@
     {
       "path": "synth-dmg/synth.js",
       "sourcePath": "docs/synth-dmg/synth.js",
-      "bytes": 60448,
-      "sha256": "5be53ad41128831465314b1eb27b0e64a86e3cdde8147216695a5847e0d3506e",
+      "bytes": 60442,
+      "sha256": "e974d2d6bb017237853d7c689a848e336cfa08393dc9b8a0156ea5e0a76b42bd",
       "localImports": [
         "../synth-spu/spu_synth_visualizer.js",
         "../synth/reference_transport.js",
@@ -911,7 +911,7 @@
         "./instrument_document_edit.js",
         "./preset.js",
         "./song_audition.js?v=dmg-vgm-manual-1",
-        "./song_controls.js?v=dmg-gbs-1",
+        "./song_controls.js?v=dmg-stream-1",
         "./song_voice.js?v=dmg-vgm-manual-1",
         "./vgm_library.js?v=dmg-vgm-manual-1"
       ]
@@ -1111,26 +1111,17 @@
     {
       "path": "vgm_analyzer/gbs/cpu.js",
       "sourcePath": "docs/vgm_analyzer/gbs/cpu.js",
-      "bytes": 5080,
-      "sha256": "a2266b93ad9de6c32f344e0430966a18c3c6b1d22cc30cc0502a46d02720087f",
+      "bytes": 5282,
+      "sha256": "1bd61f5b4e9796d936fc1bb2ccb33c86ee5a34de710d05c2b7f6b6d46b032882",
       "localImports": []
     },
     {
       "path": "vgm_analyzer/gbs/driver.js",
       "sourcePath": "docs/vgm_analyzer/gbs/driver.js",
-      "bytes": 3309,
-      "sha256": "ccebf8414d67342b7672243fd9b4393f78b63e2ee0eda862cf315ae26d47c26e",
+      "bytes": 3515,
+      "sha256": "678af11cf7742b43620979299cab51a6d1aa939ea453fc6f785f25c044939cf9",
       "localImports": [
         "./cpu.js"
-      ]
-    },
-    {
-      "path": "vgm_analyzer/gbs/worker.js",
-      "sourcePath": "docs/vgm_analyzer/gbs/worker.js",
-      "bytes": 297,
-      "sha256": "087638cde20c4954ee8f6a127b43329934efc3bad7519dcad859045598f30fab",
-      "localImports": [
-        "./driver.js"
       ]
     },
     {
@@ -1452,8 +1443,8 @@
     },
     {
       "path": "docs/synth-dmg/README.md",
-      "bytes": 37493,
-      "sha256": "54ba2e1f5ae8b89660d64e5475f75e3989975eb3ba878d53175a0eb6d153c242"
+      "bytes": 37667,
+      "sha256": "72a4a7d3b1d5142a3f607c77430f42398bee9ecda7651e25687a61590f47fd10"
     },
     {
       "path": "docs/synth-dmg/audio.js",
@@ -1537,13 +1528,18 @@
     },
     {
       "path": "docs/synth-dmg/gbs.js",
-      "bytes": 2203,
-      "sha256": "4fac8bfd73430b1a147260776eb629949d23ca20a934e82c9beda210a9d9a5e7"
+      "bytes": 1308,
+      "sha256": "98d5a8050780ab4fe99f83d3e7fe1314816d721d8a87cd8c68e60fe51f9ba6c9"
+    },
+    {
+      "path": "docs/synth-dmg/gbs_parser.js",
+      "bytes": 936,
+      "sha256": "79845c7acae29c1b2aab62b07b62a6bcf6f9399eb3fb2ceb9e6a5723e2b15d23"
     },
     {
       "path": "docs/synth-dmg/index.html",
-      "bytes": 24480,
-      "sha256": "577afe98da3b2a793bcf392d28591ecb37d54e414daee04b64edbd0937678bdd"
+      "bytes": 24522,
+      "sha256": "edff1c3f27d7dadf314ef385c031e92feb5b4ef942ace158177c35e6276a25cf"
     },
     {
       "path": "docs/synth-dmg/instrument.js",
@@ -1577,8 +1573,8 @@
     },
     {
       "path": "docs/synth-dmg/song_controls.js",
-      "bytes": 20785,
-      "sha256": "65192fa57441c0d081fc8eff29ce5b3b9ec151f24236e2d6cffce50a3a205c23"
+      "bytes": 20724,
+      "sha256": "5552fb90f47993e78308e469fb4b4f45f09fa0f699aaf9c7da0a137919192ac3"
     },
     {
       "path": "docs/synth-dmg/song_interaction.js",
@@ -1587,8 +1583,8 @@
     },
     {
       "path": "docs/synth-dmg/song_preview.js",
-      "bytes": 35761,
-      "sha256": "137d647c6fd7742191273c6d409d2ec3d0f1cafb211b76e9d0f4eba7d04aa73c"
+      "bytes": 36010,
+      "sha256": "8d993f8ef26368ca029dfd86016f61c478d05de41835dd5735d49c7c850f4550"
     },
     {
       "path": "docs/synth-dmg/song_state.js",
@@ -1602,8 +1598,8 @@
     },
     {
       "path": "docs/synth-dmg/startup.js",
-      "bytes": 647,
-      "sha256": "f83a2b46885395bed7bb138caf45acca4076c755c9c661eb203c1c864236c50b"
+      "bytes": 650,
+      "sha256": "18c8970e40a67f50582f19df516926b6bcb31c8cf59f27319e1f90cea29e4047"
     },
     {
       "path": "docs/synth-dmg/synth.css",
@@ -1612,8 +1608,8 @@
     },
     {
       "path": "docs/synth-dmg/synth.js",
-      "bytes": 60448,
-      "sha256": "5be53ad41128831465314b1eb27b0e64a86e3cdde8147216695a5847e0d3506e"
+      "bytes": 60442,
+      "sha256": "e974d2d6bb017237853d7c689a848e336cfa08393dc9b8a0156ea5e0a76b42bd"
     },
     {
       "path": "docs/synth-dmg/vendor/monaco/LICENSE",
@@ -1812,18 +1808,13 @@
     },
     {
       "path": "docs/vgm_analyzer/gbs/cpu.js",
-      "bytes": 5080,
-      "sha256": "a2266b93ad9de6c32f344e0430966a18c3c6b1d22cc30cc0502a46d02720087f"
+      "bytes": 5282,
+      "sha256": "1bd61f5b4e9796d936fc1bb2ccb33c86ee5a34de710d05c2b7f6b6d46b032882"
     },
     {
       "path": "docs/vgm_analyzer/gbs/driver.js",
-      "bytes": 3309,
-      "sha256": "ccebf8414d67342b7672243fd9b4393f78b63e2ee0eda862cf315ae26d47c26e"
-    },
-    {
-      "path": "docs/vgm_analyzer/gbs/worker.js",
-      "bytes": 297,
-      "sha256": "087638cde20c4954ee8f6a127b43329934efc3bad7519dcad859045598f30fab"
+      "bytes": 3515,
+      "sha256": "678af11cf7742b43620979299cab51a6d1aa939ea453fc6f785f25c044939cf9"
     },
     {
       "path": "docs/vgm_analyzer/gsf/NOTICES.txt",
@@ -1877,8 +1868,8 @@
     },
     {
       "path": "scripts/package_itch_dmg_synth.mjs",
-      "bytes": 9256,
-      "sha256": "c63cc5125796035b28aed7e267dd1e44b777126ff90dfbadaf0674d49494ad68"
+      "bytes": 9222,
+      "sha256": "67bd5143309704029d5bf0a1073f68225e1b9b72bda04e76378c4410875120b2"
     },
     {
       "path": "scripts/package_itch_dmg_synth.sh",
@@ -1973,8 +1964,8 @@
   ],
   "sourceArchive": {
     "path": "sources/dmg-synth-browser-inputs.zip",
-    "bytes": 3596278,
-    "sha256": "2deabf8cfc1e7c194c85673e28a059c01c40d937b28686122ab05259a8530526"
+    "bytes": 3596661,
+    "sha256": "03c1de8376c92a09ab07ff7da299482b52542890cec4952571d37702b101e308"
   },
   "sourceCheck": {
     "inputs": 12,
