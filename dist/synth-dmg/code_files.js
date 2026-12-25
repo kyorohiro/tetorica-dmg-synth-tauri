@@ -1,4 +1,5 @@
 // Compact Game Boy Files adapter for the shared Synth Code editor.
+import {autoPath,channelPaths,channelPreset,addStarterPresets} from './channel_slots.js';
 import {createSpuFileHistory} from '../synth-spu/file_history.js';
 import {renderFileTree} from '../playground/playground_file_tree.js';
 import {transferVirtualFiles,isCheckpointPath} from '../js/tetorica_virtual_files/filesystem.js';
@@ -40,7 +41,7 @@ function copyPath(project,path){
   do{result=`${directory==='/'?'':directory}/${stem}-copy${index===1?'':`-${index}`}${extension}`;index++;}while(occupied(project,result));
   return result;
 }
-export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSettings=()=>project.settings,getSaveSoundSettings=getSettings,applySettings=async()=>{},
+export function setupGameboyCodeFiles({slots,project=createGameboyCodeProject(),getSettings=()=>project.settings,getSaveSoundSettings=getSettings,applySettings=async()=>{},
   onBeforeWorkspaceReplace=async()=>{},onBeforeSoundApply=async()=>{},getExportNotice=()=>'',setStatus=()=>{},store=createGameboyProjectStore(),storage=globalThis.localStorage,document:doc=globalThis.document,downloadFile}={}){
   const panel=doc.getElementById('dmgFilesPanel'),toggle=doc.getElementById('dmgFilesToggle'),workspace=doc.getElementById('synthWorkspace');
   const presetSelect=doc.getElementById('dmgPresetSelect'),presetCache=new Map();let presetSignature='',appliedPreset=null,presetOptions=new Map();
@@ -161,9 +162,11 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
       storage.setItem(GAMEBOY_SOUND_JOURNAL_KEY,raw);pendingSoundJournal=raw;recoveryWarning=null;
     }catch(error){const warning=path+':'+error.message;if(recoveryWarning!==warning){recoveryWarning=warning;say(`Immediate sound recovery unavailable: ${error.message} Keep this page open until its local draft is saved, or Export Cassette.`);}}
   }
+  const protectedMode=()=>Boolean(slots?.enabled());
+  const editPath=()=>protectedMode()?autoPath:soundPath();
   function canEditSound(){
     if(disposed||busy||restoring)throw Error('Wait for the current Files operation before editing the instrument.');
-    const path=soundPath();if(!path)return true;
+    const path=editPath();if(!path||!project.fs.has(path))return true;
     try{if(!soundFromFile(path))throw Error('Expected a Game Boy sound JSON.');}
     catch(error){throw Error(`Finish or Discard the JSON edits in ${path} before changing its controls. ${error.message}`);}
     return true;
@@ -177,7 +180,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
   }
   function prepareSoundEdit(value=getSettings(),{allowExternal=false}={}){
     canEditSound();const sound=readGameboyProjectSound(value);if(!sound)throw Error('Expected a Game Boy instrument.');
-    const active=soundPath(),path=active??newSoundPath(project,sound.name),source=JSON.stringify(sound,null,2)+'\n';
+    const active=editPath(),path=active??newSoundPath(project,sound.name),source=JSON.stringify(sound,null,2)+'\n';
     const bytes=encoder.encode(source).byteLength+project.listEntries().reduce((total,file)=>total+(file.path===path?0:file.size),0);
     const external=bytes>GAMEBOY_PROJECT_FILE_BYTES;
     if(external){
@@ -194,16 +197,55 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
     if(external){
       adoptExternalSound(sound);say('This standalone instrument is outside the 16 MiB Project file limit. The previous files were kept. Use Export preset to keep this sound.');return null;
     }
-    if(!active){project.importFiles([{path,type:'text',data:source}]);project.setActiveSoundPath(path);}
+    if(!project.fs.has(path))project.importFiles([{path,type:'text',data:source}]);
     else project.writeEditorText(path,source);
+    project.setActiveSoundPath(path);
     soundEditOperation++;soundApplicationPending=false;
     editRevision++;project.setSettings(sound);if(project.autoApply)project.setSavedSettings(sound);
     project.select(path);appliedPreset={kind:'json',path,data:project.fs.get(path).data};reveal(path);
     if(code?.activePath===path)code.reloadFile?.(path);
     protectSound();render();schedule();return path;
   }
+  function channelFile(ch,fs=project.fs){
+    const path=channelPaths[ch];
+    return fs.has(path)?channelPreset(soundFromFile(path,fs),ch):null;
+  }
+  function channelDraft(ch){
+    if(!protectedMode()||project.autoApply)return null;
+    try{return channelFile(ch);}catch{return null;}
+  }
+  function recordChannel(ch,value){
+    if(!protectedMode())return;
+    if(disposed||busy||restoring)throw Error('Wait for Files to finish.');
+    const path=channelPaths[ch],sound=channelPreset(value,ch);
+    const data=JSON.stringify(sound,null,2)+'\n';
+    if(project.fs.has(path)){
+      // Never destroy unfinished JSON by editing a knob.
+      channelFile(ch);
+      project.writeEditorText(path,data);
+    }else project.importFiles([{path,type:'text',data}]);
+    project.select(path);reveal(path);
+    if(code?.activePath===path)code.reloadFile?.(path);
+    editRevision++;render();schedule();
+  }
+  async function restoreChannels(paths=channelPaths){
+    if(!protectedMode())return;
+    for(const [ch,path] of channelPaths.entries()){
+      if(disposed||!paths.includes(path))continue;
+      try{
+        const sound=channelFile(ch,project.savedFs);
+        if(sound)await slots.apply(ch,sound);
+      }catch(error){report(error);}
+    }
+    slots.render();
+  }
   function codeEdited(path){
-    if(disposed)return;project.select(path);if(path!==soundPath())return;
+    if(disposed)return;project.select(path);
+    if(protectedMode()&&channelPaths.includes(path)){
+      if(project.autoApply)pendingSoundEdit=restoreChannels([path]);
+      return;
+    }
+    if(path!==soundPath())return;
     let sound;try{sound=soundFromFile(path);if(!sound)throw Error('Expected a Game Boy sound JSON.');}
     catch(error){protectSound();say(`JSON not applied; current sound kept. ${error.message}`);return;}
     const token=++soundEditOperation,workspace=identity;soundApplicationPending=false;
@@ -259,6 +301,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
       }
       if(!current())return false;
       project.restore(candidate.snapshot());if(changed)pushHistory(before);
+      await restoreChannels(targets);
       await code?.flush?.({persist:false});protectSound();const durable=await persistCode();render();
       say(`Saved ${all?'all files':path}.${invalid?` JSON not applied; current sound kept. ${invalid.message}`:''}${durable===false?' Local draft unavailable; Export Cassette to keep both versions.':''}`);return true;
     }finally{if(!disposed)setBusy(false);}
@@ -280,7 +323,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
         project.setSettings(restored??project.savedSettings);
         await applySettings(project.savedSettings,{record:false,source:'discard',load:false,applyAudio:false,displayPreset:displaySound()});
       }
-      project.select(hasPath(project.fs,original)?original:null);await code?.reloadFile?.();protectSound();render();await persistCode();say(all?'Discarded all unsaved file changes.':`Discarded changes to ${path}.`);return true;
+      project.select(hasPath(project.fs,original)?original:null);await code?.reloadFile?.();protectSound();render();slots?.render();await persistCode();say(all?'Discarded all unsaved file changes.':`Discarded changes to ${path}.`);return true;
     }finally{if(!disposed)setBusy(false);}
   }
   async function setAutoApply(enabled){
@@ -303,6 +346,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
       }
       if(!current())return false;
       project.restore(candidate.snapshot());pushHistory(before);
+      if(enabled)await restoreChannels();
       await code?.flush?.({persist:false});protectSound();render();const durable=await persistCode();
       say(`${enabled?'Auto apply on. Edits save automatically.':'Auto apply off. Edit files, then Save to apply changes.'}${invalid?` JSON not applied; current sound kept. ${invalid.message}`:''}${durable===false?' Local draft unavailable; Export Cassette to keep both versions.':''}`);return true;
     }finally{if(!disposed)setBusy(false);}
@@ -347,7 +391,13 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
       if(!disposed&&!disposing){setBusy(false);if(!committed)schedule();}
     }
   }
+  let renderedTarget;
+  function refreshTarget(){
+    if(slots&&renderedTarget!==slots.target())renderPresets(project.fs.list());
+  }
   function renderPresets(files){
+    renderedTarget=slots?.target()??'synth';
+    const source=renderedTarget==='synth'?null:['pulse','pulse','wave','noise'][renderedTarget];
     if(!presetSelect){const paths=new Set(files.map(file=>file.path));for(const path of presetCache.keys())if(!paths.has(path))presetCache.delete(path);return;}
     const present=new Set(),entries=[];
     for(const file of files) {
@@ -355,10 +405,10 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
       if(file.type!=='text'||!/\.json$/i.test(file.path))continue;
       present.add(file.path);let saved=presetCache.get(file.path);
       if(saved?.kind!=='json'||saved.data!==file.data) {
-        let name=null;try{name=readGameboyProjectSound(file.data)?.name??null;}catch{}
-        saved={kind:'json',data:file.data,name};presetCache.set(file.path,saved);
+        let sound;try{sound=readGameboyProjectSound(file.data);}catch{}
+        saved={kind:'json',data:file.data,name:sound?.name??null,source:sound?.source};presetCache.set(file.path,saved);
       }
-      if(saved.name!==null)entries.push({kind:'json',path:file.path,value:file.path,label:`${saved.name} · ${file.path}`});
+      if(saved.name!==null&&(!source||saved.source===source))entries.push({kind:'json',path:file.path,value:file.path,label:`${saved.name} · ${file.path}`});
     }
     for(const path of presetCache.keys())if(!present.has(path))presetCache.delete(path);
     entries.sort((a,b)=>a.path.localeCompare(b.path));presetOptions=new Map(entries.map(entry=>[entry.value,entry]));
@@ -367,6 +417,12 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
       presetSignature=signature;const placeholder=make('option',null,entries.length?'Load preset…':'No playable presets');placeholder.value='';placeholder.disabled=true;
       const options=entries.map(entry=>{const option=make('option',null,entry.label);option.value=entry.value;option.title=entry.path;return option;});
       presetSelect.replaceChildren(placeholder,...options);
+    }
+    if(source){
+      const path=channelPaths[renderedTarget];
+      presetSelect.value=protectedMode()&&presetOptions.has(path)?path:'';
+      presetSelect.disabled=busy||!entries.length;
+      return;
     }
     const applied=appliedPreset&&entries.find(entry=>entry.path===appliedPreset.path&&presetCache.get(entry.path)?.data===appliedPreset.data);
     if(applied)appliedPreset.data=presetCache.get(applied.path).data;else appliedPreset=null;
@@ -394,7 +450,13 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
     newCassetteExport.disabled=newCassetteCreate.disabled=importCassetteExport.disabled=importCassetteReplace.disabled=busy;
     for(const button of tree.querySelectorAll('button'))button.disabled=busy;
   }
-  function setBusy(value,{lockMain=true}={}){busy=value;if(main)main.inert=Boolean(value&&lockMain);render();}
+  let slotWorkspace;
+  function setBusy(value,{lockMain=true}={}){
+    if(!value&&slotWorkspace!==identity){
+      slotWorkspace=identity;
+      pendingSoundEdit=restoreChannels().catch(report);
+    }
+    busy=value;if(main)main.inert=Boolean(value&&lockMain);render();}
   async function persistCode(){
     if(disposed||!persistenceReady)return false;
     const journal=pendingSoundJournal,generation=soundGeneration,workspace=identity;
@@ -413,15 +475,35 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
   const executionPath=()=>code?.executionPath??(isGameboyCodePath(code?.activePath)?code.activePath:null);
   const openInCurrentMode=path=>code?.openFile?.(path,{show:Boolean(code?.isCodeMode?.())});
   function reveal(path){for(let directory=dirname(path);directory!=='/';directory=dirname(directory))expanded.set(directory,true);}
-  async function selectFile(path){
+  async function selectFile(path,{applySound=false}={}){
     if(!disposed&&!busy)code?.cancelPendingExecution?.();
     await api.ready;if(disposed||busy)return false;const token=++operation;
     await code?.flush?.();await pendingSoundEdit;if(disposed||token!==operation)return false;
     path=normalizeVirtualPath(path);const file=project.fs.get(path);if(!file)throw Error('Choose a file.');
-    if(isGameboyCodePath(path)){project.select(path);render();return await openInCurrentMode(path);}
+    if(isGameboyCodePath(path)||(!applySound&&code?.isCodeTab?.()&&file.type==='text'&&/\.json$/i.test(path))){project.select(path);render();return await openInCurrentMode(path);}
     let sound=null,soundError=null,accepted=null;
     if(file.type==='text'&&/\.json$/i.test(path)){try{sound=readGameboyProjectSound(file.data);}catch(error){soundError=error;}}
     try{accepted=soundFromFile(savedPath(path),project.savedFs);}catch{}
+    if(applySound&&slots&&slots.target()!=='synth'){
+      const ch=slots.target();
+      const selected=channelPreset(sound,ch);
+      recordChannel(ch,selected);
+      if(!protectedMode()||project.autoApply)await slots.apply(ch,selected);
+      slots.render();
+      return true;
+    }
+    if(sound&&protectedMode()){
+      validateSoundEdit(sound);
+      const current=()=>!disposed&&token===operation;
+      if(project.autoApply)await onBeforeSoundApply();
+      if(!current())return false;
+      const applied=await applySettings(sound,{record:false,source:'selection',load:true,
+        applyAudio:project.autoApply,displayPreset:sound,isCurrent:current});
+      if(applied===false||!current())return false;
+      recordSoundEdit(sound);
+      say('Loaded '+path+' into '+autoPath);
+      return true;
+    }
     const instrument=Boolean(sound||accepted||path===soundPath()||/\.dmg\.json$/i.test(path));
     if(instrument){
       accepted=project.autoApply?sound:accepted;
@@ -443,7 +525,8 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
     }
     if(instrument){project.setActiveSoundPath(path);if(sound)project.setSettings(sound);if(accepted)project.setSavedSettings(accepted);appliedPreset={kind:'json',path,data:file.data};}
     project.select(path);render();schedule();
-    if(file.type==='text')await openInCurrentMode(path);
+    if(instrument)await code?.openFile?.(path,{show:false});
+    else if(file.type==='text')await openInCurrentMode(path);
     if(disposed||token!==operation)return false;
     say(sound?(project.autoApply?'Game Boy sound loaded. Controls and valid JSON edits update this file automatically.':'Sound draft selected. Saved sound plays; Save applies your edits.'):soundError?`JSON was not applied; current sound kept. Edit it in Code: ${soundError.message}`:isGameboySongPath(path)?'VGM reference song selected. Press Play in the song player; current instrument and Code are kept.':file.type==='text'?'Text edits save to Files from Code; valid edits to the active sound follow Auto apply.':`Binary file · ${file.data.byteLength} bytes. Export it to use it elsewhere.`);return true;
   }
@@ -576,6 +659,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
 		try {
 			// Build/validate defaults before retiring Code or the song owner.
 			const fresh = createGameboyCodeProject({ snapshot: project.prepareNew() });
+            if(slots){addStarterPresets(fresh);fresh.saveAll();}
 			if ((await code?.flush?.()) === false || !current()) return false;
             // Cache + pending edit flush captures both author versions without
             // starting audio or sampling temporary Code/VGM performance data.
@@ -797,7 +881,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
   listen(importCassetteDialog,'cancel',()=>{pendingImport=null;operation++;});
   listen(importCassetteExport,'click',()=>void confirmImportProject(true).catch(report));
   listen(importCassetteReplace,'click',()=>void confirmImportProject(false).catch(report));
-  listen(presetSelect,'change',()=>{const choice=presetOptions.get(presetSelect.value);presetSelect.blur();if(choice)void(selectFile(choice.path)).catch(report);});
+  listen(presetSelect,'change',()=>{const choice=presetOptions.get(presetSelect.value);presetSelect.blur();if(choice)void(selectFile(choice.path,{applySound:true})).catch(report);});
   listen(autoToggle,'change',()=>{void setAutoApply(autoToggle.checked).catch(report);autoToggle.blur();});
   for(const[id,action]of [['dmgFileSaveButton',()=>saveCurrent()],['dmgFileSaveAllButton',()=>saveCurrent(true)],['dmgFileDiscardButton',()=>discardCurrent()],['dmgFileDiscardAllButton',()=>discardCurrent(true)]])listen(buttons.get(id),'click',()=>void action().catch(report));
   for(const[id,fn]of [['dmgProjectNewButton',askNewCassette],['dmgFileNewButton',()=>ask('new')],['dmgFileRenameButton',()=>ask('rename')],['dmgFileDeleteButton',()=>ask('delete')],['dmgFileImportButton',()=>{setVisible(true);fileInput.value='';fileInput.click();}],['dmgProjectImportButton',()=>{setVisible(true);projectInput.value='';projectInput.click();}],['dmgFileSaveSoundButton',()=>ask('instrument',null)],['dmgProjectExportButton',()=>void exportProject().then(bytes=>(downloadFile??download)(bytes,project.cassetteName+'.cassette.zip','application/zip')).catch(report)],['dmgFileExportButton',()=>{const file=project.fs.get(project.selectedPath);if(file)(downloadFile??download)(file.data,basename(file.path),file.type==='text'?'text/plain;charset=utf-8':undefined);} ]])listen(buttons.get(id),'click',fn);
@@ -808,7 +892,7 @@ export function setupGameboyCodeFiles({project=createGameboyCodeProject(),getSet
   const unwatch=project.onDidChange(()=>{render();schedule();});
   const api={project,get workspaceId(){return identity;},setVisible,setCodeControls(value){code=value;render();},
     rememberCodeState(value){if(!disposed)project.setCodeState(value);},getCodeState:()=>project.getCodeState(),persistCode,selectFile,importFiles,importProject,newProject,exportProject,createFile,move,duplicate,remove,saveSound,saveSongSource,saveVgmSounds,saveCapturedSound,
-    recordSoundEdit,validateSoundEdit,adoptExternalSound,canEditSound,codeEdited,recoverCodeState,isAutoApply:()=>project.autoApply,getSavedEditorPreset:()=>project.savedSettings,
+    refreshTarget,recordChannel,channelDraft,restoreChannels,recordSoundEdit,validateSoundEdit,adoptExternalSound,canEditSound,codeEdited,recoverCodeState,isAutoApply:()=>project.autoApply,getSavedEditorPreset:()=>project.savedSettings,
     getWorkingSound:()=>project.settings,getAcceptedSound:()=>project.savedSettings,flushSoundEdits:()=>pendingSoundEdit,
     saveCurrent,saveAll:()=>saveCurrent(true),discardCurrent,discardAll:()=>discardCurrent(true),setAutoApply,undo,getUndoState:()=>history.read(),
     markSoundDirty(value=getSettings()){

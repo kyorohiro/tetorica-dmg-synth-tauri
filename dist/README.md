@@ -28,7 +28,43 @@ control in Synth applies only that touched field across the relevant channels;
 it does not replace their other settings. A mixed-settings indication explains
 when the physical channels differ.
 
-**Auto update** starts On. Change it beside a selected channel or in **Setting**. Both controls share one preference, which the browser remembers across sessions. It updates the displayed physical-CH values;
+**Show all** next to the channel tabs and **Setting → Show all DMG channels**
+control one display preference. It starts off and persists across reloads.
+Keep Auto selected to watch all four channels without changing keyboard routing.
+The overview uses two columns when space permits. It shows the following values.
+
+| Channel | Display |
+| --- | --- |
+| CH1 Pulse | Duty, initial volume, envelope direction and pace, sweep direction and pace / shift |
+| CH2 Pulse | Duty, initial volume, envelope direction and pace |
+| CH3 Wave | Output level and a plot of the 32 four-bit Wave RAM samples |
+| CH4 Noise | LFSR width, clock divisor code, shift, initial volume and envelope |
+
+All cards include stereo routing. CH1–CH3 show the last sent period and
+the corresponding base frequency when a snapshot is available. A frequency
+can remain visible after key-off. The dot follows the activity preference.
+The values describe configured controls. The APU's evolving envelope volume
+and internal sweep counter are not measured.
+
+Synth uses the channel bank for controls and the editor snapshot for pitch.
+Code and VGM use the same register snapshots as the selected channel view.
+GSF uses the mapped DMG registers and Wave RAM supplied by
+[the SkyEmu adapter](https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/scripts/gba-gsf/skyemu_gsf.c). Direct Sound FIFO
+data stays in its own tab. The overview does not create another audio player
+or polling loop.
+
+Two independent display preferences in **Setting** start enabled and stay
+in the browser across reloads.
+
+- **Light up active channels and sound chips** marks active CH1–CH4 and
+  DMG APU tabs, reference channels in Mixer and Direct Sound for GSF FIFO
+  activity. Turning it off leaves keyboard input, mute and playback unchanged.
+- **Live highlight** briefly outlines changes in the selected channel's
+  controls, including Wave RAM and routing. It uses the same snapshots as
+  Auto update. Select a numbered channel and enable Auto update to see it.
+  The first view after switching channels establishes the comparison values.
+
+**Auto update** starts On. Change it in **Setting**. The browser remembers this preference across sessions. It updates the displayed physical-CH values;
 Off freezes automatic observation; deliberate edits still update their touched
 fields. It does not change the selected CH, keyboard routing,
 Code execution or song playback. Use this same selector and Auto update control
@@ -97,8 +133,16 @@ Select **Code** beside Keyboard to edit `/index.js` in the same Synth. **Run**
 starts a fresh performance, **Apply** updates named loops while preserving
 `context` and `livePrepare`, and **Stop** fades the software output and restores
 your edited instrument and Wave RAM. Switching between Keyboard and Code keeps
-Run, loops, `context`, preparations and FX running. The shared transport stays
-visible in Keyboard, including explicit Stop.
+Run, loops, `context`, preparations and FX running. Return to Code for Run, Apply and Stop.
+
+**API Reference** searches the same declarations used for Monaco completion.
+Open **.d.ts** to copy or download them, or use **Copy for AI** for a short
+guide with examples and types. **Console** opens on errors and counts new
+messages while closed. Collapse **Output** to make room for editing.
+
+The startup screen stays visible while the app loads and restores the project.
+If startup fails, use **Reload** to retry. Slow audio, Code preparation and
+VGM loading or seeking show a temporary status without covering the workspace.
 Code borrows the same APU, Master and output display; it does not create extra
 hardware voices. Instrument edits and preset selection keep Code running on
 this APU; a Wave RAM replacement can release a held Wave note.
@@ -230,8 +274,10 @@ APIs remain available. The bare `GameboySynth` register API is also unchanged.
 for Duplicate, Rename, Delete and new JavaScript / sound / folder. Use
 **Menu → Import / Export** for external files and project ZIPs.
 **Save sound** creates a readable JSON preset under `/presets`.
-Selecting a valid sound JSON loads it; text and JSON are edited in Code. File
-selection leaves Keyboard selected when Code is hidden. The maximize button
+With the Code tab visible, opening JSON in Files selects the document for
+editing and keeps the current instrument. Auto apply still governs edits to
+the active instrument. To load a sound, choose it from PRESET or select its
+JSON in Files while viewing another tab. This keeps the current tab open. The maximize button
 moves Code beside Files; restoring it returns to the controls.
 
 Files, code and edited presets save locally, without automatically running code
@@ -306,7 +352,8 @@ and reports that the original was not saved.
 Choose a track in the **VGM** list above the monitor, then press **Play**.
 The same button becomes **Pause**, then **Resume**. Pause retains the exact
 unheard PCM position; it does not restart the parser or retrigger the notes.
-**Stop** returns to the start and restores the editable sound view. A file
+**Stop** rewinds playback. CH1–4 keep their settings until **Restore Synth**,
+a new playback or a change of source. A file
 selection, import or restored project never starts playback. The original
 instrument and its Wave RAM remain separate from the reference APU.
 
@@ -364,8 +411,13 @@ manual note ownership. Seeking reconstructs the original VGM at the destination
 without replaying earlier manual edits. A cancelled seek retains the old queued
 audio. Blur releases hand-played keys while the song continues.
 
-While paused, the numbered-CH controls are read-only. Choose **CH1–4** and play
-the keyboard to audition that frozen channel.
+While paused, choose **CH1–4**, edit the sound and press a key to hear it.
+Changing settings ends any held trial note. **Show all** follows the edits.
+**Resume** continues the original playback. **Stop** keeps all four paused
+sounds, including edits, in memory. On Stop during playback or natural end,
+a silent channel falls back to its last playable key-on if available, including
+Wave RAM for CH3. This is a sound preview, separate from the recorded timeline.
+**Restore Synth** returns to the authored channels without writing any files.
 The trial temporarily borrows the editor APU and restores its instrument and
 Wave RAM afterwards. It never changes the paused song APU, position or unheard
 PCM. CH1 / CH2 use their captured Pulse settings, CH3 its 32 Wave samples, and
@@ -374,7 +426,7 @@ hardware Sweep remains CH1-only. Changing CH, resuming, stopping, starting Code
 or changing the song ends the trial. A silent or invalid channel shows a reason
 instead of playing another instrument.
 
-**Capture to Synth** keeps the song paused and changes the common Channel
+**Capture to Synth** works during Pause and after Stop or natural end. It changes the common Channel
 selection to **Synth (Round robin)**. Files saves the original instrument and a new captured
 instrument as separate, uniquely named JSON presets. Edit or play the new sound,
 or choose a song CH to return to the frozen registers without losing those edits.
@@ -382,13 +434,11 @@ Resume continues from the retained song position. Capture recreates configured
 registers for a new trigger; it does not recover game note history, length
 counters or the elapsed Envelope / Sweep phase.
 
-**Mixer → Song channels · software mute** provides separate On / Off switches for
-CH1 Pulse (+ hardware Sweep), CH2 Pulse, CH3 Wave and CH4 Noise. Leave only the
-channels you want to hear On. This is a reference-playback output control:
-recorded registers, channel observation, paused keyboard audition, Code and Capture keep
-their original settings. While playing, manual keys share the reference APU and
-follow the same channel mute. An Off channel can still be selected and auditioned
-while paused, or captured into an editable instrument.
+**Mixer → DMG channels** controls CH1 Pulse (+ hardware Sweep), CH2 Pulse,
+CH3 Wave and CH4 Noise. Keyboard, Code, paused auditions, VGM, GBS and
+the DMG channels of GSF share these output switches. Unmute a channel to
+hear its current sound. The registers and captured presets stay unchanged.
+GBA Direct Sound has its own level.
 
 All four channels start On. Switches work before loading a song and stay set
 through Stop, source changes and seeks for the current page session. They are
@@ -416,6 +466,29 @@ During VGM playback, the DMG APU tab, CH selectors and Mixer channel buttons und
 ## Play a GBA reference track
 
 Choose **Menu → Import → GBA · GSF / miniGSF / GSFLIB…**. Select a standalone GSF, or select a miniGSF together with its GSFLIB dependencies. You can import a missing library later and press Play again. The shared **Song** selector above the chip tabs lists these session tracks alongside project VGM/VGZ files. Use Play, Pause, Resume, Stop or the position slider for either format. Seeking in GSF reconstructs the driver state from the beginning. Mixer adjusts Direct Sound and DMG APU separately, and Master controls their combined output. The player uses [SkyEmu and the bundled dependency notices](https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/docs/vgm_analyzer/gsf/NOTICES.txt).
+
+## Preset destinations
+
+**Setting → Save edits to Auto and CH1–CH4 presets only** starts enabled.
+Choose a channel and use **Preset** to copy a compatible sound from any
+folder under `/presets`. The first edit or copy creates the destination file.
+New cassettes include Pulse, Wave and Noise presets.
+
+| Selection | Compatible preset | Edit target |
+| --- | --- | --- |
+| Synth (Auto) | Any DMG instrument | `/presets/auto.dmg.json` |
+| CH1 | Pulse with optional Sweep | `/presets/ch1.dmg.json` |
+| CH2 | Pulse, Sweep disabled on copy | `/presets/ch2.dmg.json` |
+| CH3 | Wave including Wave RAM | `/presets/ch3.dmg.json` |
+| CH4 | Noise | `/presets/ch4.dmg.json` |
+
+Opening a preset from Files on the Code tab opens its JSON for editing.
+Outside Code, opening it from Files loads the common instrument into Auto.
+Use the channel's Preset selector to change just that voice. With Auto apply
+off, Save accepts a channel draft and Discard restores its saved controls.
+On project reload, saved CH files take precedence over the common sound.
+Turn protection off to edit the selected Auto document in place and keep
+individual channel adjustments in the current session only.
 
 ## Import sounds from VGM
 
@@ -457,10 +530,7 @@ Synth or another CH does not seed or unify settings.
 
 **Files → Save sound** and instrument JSON export save one ordinary single
 instrument for the selected idle / Code CH, or the common sound when Synth is
-selected. The four different channel sounds are a page-session bank, not a new
-portable preset format. Project / local restoration uses its saved single
-instrument to seed the four channels again; it does not restore an independent
-four-CH bank. To save a song channel, use Capture to Synth first. The public SDK,
+selected. Each saved channel uses the same portable single-instrument format. To save a song channel, use Capture to Synth first. The public SDK,
 WASM and version-1 JSON schema are unchanged. Master, keyboard layout, octave and
 the temporary Pitch wheel are performance controls and are not saved in the
 instrument preset.
@@ -478,7 +548,24 @@ Use **Files → Save sound** / **Menu → Export → Project · ZIP** for the lo
 or **Menu → Export → Instrument · DMG JSON** for an individual instrument download. Analyzer-exported voice
 JSON and audio recordings are not imported directly. The existing Analyzer and Playground provide separate extraction /
 Sample Editor workflows.
-GBS song playback and full Game Boy emulation are outside this APU Synth.
+### GBS and seeking
+
+Choose **Menu → Import → Game Boy · GBS / ZIP**, select a subtune in **Song**,
+then press **Play**. The initial selection follows the GBS v1 default track.
+Opening a new GBS file or ZIP replaces the session list. No game file is
+added to the project. Each selection runs the Analyzer's
+[GBS driver](https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/docs/vgm_analyzer/gbs/driver.js) and [CPU](https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/docs/vgm_analyzer/gbs/cpu.js)
+in a [worker](https://github.com/kyorohiro/hello_ymfm_wasm/blob/main/docs/vgm_analyzer/gbs/worker.js) for 120 seconds of register events.
+The existing DMG APU plays the events. Use Show all, Pause, Capture and Stop
+as with VGM. This is a fixed preview length. M3U timing, unsupported interrupt
+modes and full console emulation are outside this player. ZIP limits are
+16 MiB input and 16 MiB extracted GBS data, 32 programs and 1024 subtunes.
+
+**Setting → VGM / GBS seek cache** keeps up to 32 checkpoints at five-second
+intervals. Clear releases the points. Switching tracks or changing channel
+mute clears them too. Keyboard and manual changes during playback are excluded
+from new checkpoints. Seeking always reconstructs the original track.
+
 
 ## API, source and licenses
 

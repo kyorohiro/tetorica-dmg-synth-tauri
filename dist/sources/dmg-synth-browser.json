@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "Tetorica DMG Synth",
   "productId": "tetorica-dmg-synth",
-  "version": "0.100.5",
+  "version": "0.100.6",
   "builder": {
     "name": "source-copy",
     "minify": false,
@@ -14,27 +14,40 @@
   },
   "bundles": [
     {
+      "path": "synth-dmg/startup.js",
+      "sourcePath": "docs/synth-dmg/startup.js",
+      "bytes": 647,
+      "sha256": "f83a2b46885395bed7bb138caf45acca4076c755c9c661eb203c1c864236c50b",
+      "localImports": [
+        "./synth.js?v=dmg-gbs-1"
+      ]
+    },
+    {
       "path": "synth-dmg/synth.js",
       "sourcePath": "docs/synth-dmg/synth.js",
-      "bytes": 53042,
-      "sha256": "22258da4c095bf0c6fdca115f3c55592665eff799b53042114c08f5c228d544c",
+      "bytes": 60448,
+      "sha256": "5be53ad41128831465314b1eb27b0e64a86e3cdde8147216695a5847e0d3506e",
       "localImports": [
         "../synth-spu/spu_synth_visualizer.js",
         "../synth/reference_transport.js",
         "../synth/synth_expanded_tabs.js?v=huc-code-workspace-1",
         "../synth/synth_keyboard.js",
+        "../synth/synth_live_highlight.js",
         "../synth/synth_menu.js",
-        "./audio.js?v=dmg-timed-1",
+        "./audio.js?v=dmg-gbs-1",
         "./channel_bank.js?v=dmg-vgm-manual-1",
-        "./code_host.js?v=dmg-timed-1",
+        "./channel_overview.js?v=dmg-gbs-1",
+        "./channel_slots.js",
+        "./code_host.js?v=dmg-slots-1",
         "./code_live.js?v=dmg-vgm-manual-1",
         "./code_parameter_edit.js?v=dmg-vgm-manual-1",
         "./direct_sound.js",
-        "./editor.js?v=dmg-vgm-manual-1",
+        "./editor.js?v=dmg-lights-1",
+        "./gbs.js",
         "./instrument_document_edit.js",
         "./preset.js",
         "./song_audition.js?v=dmg-vgm-manual-1",
-        "./song_controls.js?v=dmg-vgm-manual-1",
+        "./song_controls.js?v=dmg-gbs-1",
         "./song_voice.js?v=dmg-vgm-manual-1",
         "./vgm_library.js?v=dmg-vgm-manual-1"
       ]
@@ -42,8 +55,8 @@
     {
       "path": "synth-dmg/processor.js",
       "sourcePath": "docs/synth-dmg/processor.js",
-      "bytes": 9689,
-      "sha256": "54efeefeeab610d4a8dd66552154958a7f992fcfd3dc59ec1073bb5395d146b5",
+      "bytes": 10139,
+      "sha256": "b97de0688c074e9d257d4fc12a4b32aee7b2019d6fd61b76a3320b41d189d744",
       "localImports": [
         "../generated/gameboy_apu_wasm.js",
         "../js/gameboy_timed_processor.js",
@@ -62,10 +75,19 @@
       ]
     },
     {
+      "path": "vgm_analyzer/gbs/worker.js",
+      "sourcePath": "docs/vgm_analyzer/gbs/worker.js",
+      "bytes": 297,
+      "sha256": "087638cde20c4954ee8f6a127b43329934efc3bad7519dcad859045598f30fab",
+      "localImports": [
+        "./driver.js"
+      ]
+    },
+    {
       "path": "synth-dmg/synth.css",
       "sourcePath": "docs/synth-dmg/synth.css",
-      "bytes": 24399,
-      "sha256": "be27c19bbbe13f22b3e35309dac27d1e1332b97fee43389d6f5aac4e660d7226",
+      "bytes": 29957,
+      "sha256": "3b8ad29b2986704f64bf58893d14f1dbe7ce46423860441a6a9b2f9d2e31ebd7",
       "localImports": [
         "../synth-spu/synth.css"
       ]
@@ -269,8 +291,8 @@
     {
       "path": "js/playground_code_runtime.js",
       "sourcePath": "docs/js/playground_code_runtime.js",
-      "bytes": 31323,
-      "sha256": "3591bcb94db9ef91dac23b7a5a4013b9498237046f807e2cf667e8258def9c30",
+      "bytes": 31649,
+      "sha256": "299d1b807723efe27c254f2f4b9d5a66215b90dce7a6cb8c6a08acb2eb6314cc",
       "localImports": [
         "./megasynth-fm-presets.js",
         "./native_fx.js",
@@ -385,8 +407,8 @@
     {
       "path": "js/soundchip_pitch.js",
       "sourcePath": "docs/js/soundchip_pitch.js",
-      "bytes": 2854,
-      "sha256": "c8bcce0f27c2500d6090b5e56660e697b8b03d7ec011cee4deba05664038bae9",
+      "bytes": 3029,
+      "sha256": "60de3152819bfbbecea5dc5f750374034afbf9b9d16615136e875e5cfebb64be",
       "localImports": []
     },
     {
@@ -455,8 +477,8 @@
     {
       "path": "js/vgmplayer.js",
       "sourcePath": "docs/js/vgmplayer.js",
-      "bytes": 24492,
-      "sha256": "e051ba529a1e2197d5abd2b4480ad9619feaaeeafad6b331171ddb67ab610f4d",
+      "bytes": 24822,
+      "sha256": "4fdd341bb08e906f7c6cf3b22c7c51b10753002ecc3abb57971c0e3511bb27eb",
       "localImports": [
         "./ym2612vgm.js?v=pokey-vgm-1"
       ]
@@ -464,8 +486,8 @@
     {
       "path": "js/ym2612vgm.js",
       "sourcePath": "docs/js/ym2612vgm.js",
-      "bytes": 126794,
-      "sha256": "483634c23d44e4870159597843a454046b818ec8251bf457189281a2c7447078",
+      "bytes": 130942,
+      "sha256": "097cfa7f650c402dac3636ce740113ae1b4117a045254c1aa3040fb31fbce93b",
       "localImports": [
         "./opn_fm_vgm.js"
       ]
@@ -473,8 +495,8 @@
     {
       "path": "playground/playground_cassette.js",
       "sourcePath": "docs/playground/playground_cassette.js",
-      "bytes": 15027,
-      "sha256": "f1db45389873ae03f34cc237678fce9f2f8babe2cbeed19ab83cb8c83cafa7cf",
+      "bytes": 15097,
+      "sha256": "8848e13f537257076aa69a1c522555f565062bc5a1ae7e2deecd3278fcb7b0fb",
       "localImports": [
         "./vendor/fflate.js"
       ]
@@ -550,8 +572,8 @@
     {
       "path": "synth-dmg/audio.js",
       "sourcePath": "docs/synth-dmg/audio.js",
-      "bytes": 13199,
-      "sha256": "970f25819c9f3f9af8a9d87a7af851be2841a476a6d004160611e6fed25ef6d0",
+      "bytes": 13214,
+      "sha256": "9e3b2658ce3f78661ea26abf7b98df9212e130bf55009b6b32839b1c90a7554c",
       "localImports": [
         "../js/gameboy_timed_client.js",
         "./code_endpoint.js",
@@ -566,6 +588,26 @@
       "sha256": "80262b3eaaec910292f2f6ff4a8a204aa3cb31d0dcf2f007132dcf36633f1149",
       "localImports": [
         "./code_parameter_edit.js?v=dmg-unified-channel-1",
+        "./preset.js"
+      ]
+    },
+    {
+      "path": "synth-dmg/channel_overview.js",
+      "sourcePath": "docs/synth-dmg/channel_overview.js",
+      "bytes": 4746,
+      "sha256": "3d31273f592e70f1a2ed494a7fd806b90ed91d0f493057ade3ea1198a400eb1d",
+      "localImports": [
+        "../synth/synth_live_highlight.js",
+        "./code_live.js?v=dmg-vgm-manual-1"
+      ]
+    },
+    {
+      "path": "synth-dmg/channel_slots.js",
+      "sourcePath": "docs/synth-dmg/channel_slots.js",
+      "bytes": 1361,
+      "sha256": "e713cf83de23186e1884364f64268e54ac3b5c0f5536c7495e3c13e347174dd2",
+      "localImports": [
+        "./channel_bank.js?v=dmg-vgm-manual-1",
         "./preset.js"
       ]
     },
@@ -607,30 +649,33 @@
     {
       "path": "synth-dmg/code_files.js",
       "sourcePath": "docs/synth-dmg/code_files.js",
-      "bytes": 72072,
-      "sha256": "6691b2022b5ecb770a0c6cfc37749818b4a9d53f77b34e5b8702fd903f6cd78b",
+      "bytes": 75648,
+      "sha256": "660e80641e2a45221d90f3d652f129d913caeb67f552329be9381ce65a3639a3",
       "localImports": [
         "../js/tetorica_virtual_files/filesystem.js",
         "../js/tetorica_virtual_files/path.js",
         "../playground/playground_file_tree.js",
         "../synth-spu/file_context_menu.js?v=spu-files-menu-1",
         "../synth-spu/file_history.js",
+        "./channel_slots.js",
         "./code_project.js?v=dmg-timed-1"
       ]
     },
     {
       "path": "synth-dmg/code_host.js",
       "sourcePath": "docs/synth-dmg/code_host.js",
-      "bytes": 5316,
-      "sha256": "2222d11d12a3d0dc020c0b608ab765c74df72a4c961db6f2c1bba202e5fee805",
+      "bytes": 5535,
+      "sha256": "50ef82ec7624abfe21a15de886326ad07d41e45d88871fcb031c0ae716e8a9dc",
       "localImports": [
         "../js/playground_code_runtime.js",
         "../synth/synth_code_controls.js?v=huc-working-saved-1",
+        "./channel_slots.js",
         "./code_audio.js",
         "./code_declarations.js",
         "./code_examples.js",
-        "./code_files.js?v=dmg-timed-1",
-        "./code_project.js?v=dmg-timed-1"
+        "./code_files.js?v=dmg-slots-1",
+        "./code_project.js?v=dmg-timed-1",
+        "./code_tools.js"
       ]
     },
     {
@@ -668,6 +713,15 @@
       ]
     },
     {
+      "path": "synth-dmg/code_tools.js",
+      "sourcePath": "docs/synth-dmg/code_tools.js",
+      "bytes": 2112,
+      "sha256": "47ac10334a30eb0f57184bf33865837ed16d890def822d176b1372b7b4d2d4d9",
+      "localImports": [
+        "../synth/synth_code_tools.js"
+      ]
+    },
+    {
       "path": "synth-dmg/direct_sound.js",
       "sourcePath": "docs/synth-dmg/direct_sound.js",
       "bytes": 1775,
@@ -677,11 +731,21 @@
     {
       "path": "synth-dmg/editor.js",
       "sourcePath": "docs/synth-dmg/editor.js",
-      "bytes": 22524,
-      "sha256": "c616934fe77666983e166327ec96d97cba31216f37adede9052efaddb7d6f37a",
+      "bytes": 23002,
+      "sha256": "59d9feaa6ce64e8a3e5152014e2a583a38a3b83fdfd0587f790ad9720d0c3398",
       "localImports": [
         "../js/gameboy_wave_canvas.js",
         "./preset.js"
+      ]
+    },
+    {
+      "path": "synth-dmg/gbs.js",
+      "sourcePath": "docs/synth-dmg/gbs.js",
+      "bytes": 2203,
+      "sha256": "4fac8bfd73430b1a147260776eb629949d23ca20a934e82c9beda210a9d9a5e7",
+      "localImports": [
+        "../playground/vendor/fflate.js",
+        "../vgm_analyzer/gbs/driver.js"
       ]
     },
     {
@@ -716,8 +780,8 @@
     {
       "path": "synth-dmg/processor.js",
       "sourcePath": "docs/synth-dmg/processor.js",
-      "bytes": 9689,
-      "sha256": "54efeefeeab610d4a8dd66552154958a7f992fcfd3dc59ec1073bb5395d146b5",
+      "bytes": 10139,
+      "sha256": "b97de0688c074e9d257d4fc12a4b32aee7b2019d6fd61b76a3320b41d189d744",
       "localImports": [
         "../generated/gameboy_apu_wasm.js",
         "../js/gameboy_timed_processor.js",
@@ -737,21 +801,29 @@
       ]
     },
     {
+      "path": "synth-dmg/song_cache.js",
+      "sourcePath": "docs/synth-dmg/song_cache.js",
+      "bytes": 2803,
+      "sha256": "5e152fa557dea38708c98e6fbb6087d8fbd0c39e4470d83fb379aaae51912085",
+      "localImports": []
+    },
+    {
       "path": "synth-dmg/song_controls.js",
       "sourcePath": "docs/synth-dmg/song_controls.js",
-      "bytes": 18680,
-      "sha256": "657c6ed8df4322935db115a4237bfc06f378cb7ca97511a7483b328760407e83",
+      "bytes": 20785,
+      "sha256": "65192fa57441c0d081fc8eff29ce5b3b9ec151f24236e2d6cffce50a3a205c23",
       "localImports": [
         "./code_project.js?dmg-json-code=1",
-        "./song_preview.js?v=dmg-vgm-manual-1",
+        "./gbs.js",
+        "./song_preview.js?v=dmg-gbs-1",
         "./song_voice.js"
       ]
     },
     {
       "path": "synth-dmg/song_interaction.js",
       "sourcePath": "docs/synth-dmg/song_interaction.js",
-      "bytes": 9673,
-      "sha256": "b4c0b4da45ae86cc15be82d8ed99395dfbe020980bb9372ca2f2321997174183",
+      "bytes": 9831,
+      "sha256": "c34f4b958c07d38db72d492b56066bf51dc78a5be9a04f404f9897351623a020",
       "localImports": [
         "../js/gameboysynth.js",
         "./channel_bank.js",
@@ -763,8 +835,8 @@
     {
       "path": "synth-dmg/song_preview.js",
       "sourcePath": "docs/synth-dmg/song_preview.js",
-      "bytes": 33664,
-      "sha256": "586296754042e7f3a5aec284606f360fdb283acfdc819b05787a1dbf12f73ca6",
+      "bytes": 35761,
+      "sha256": "137d647c6fd7742191273c6d409d2ec3d0f1cafb211b76e9d0f4eba7d04aa73c",
       "localImports": [
         "../generated/gameboy_apu_wasm.js",
         "../js/gameboyapuaudioengine.js",
@@ -773,15 +845,17 @@
         "../js/ym2612vgm.js",
         "./code_live.js?v=dmg-vgm-manual-1",
         "./code_parameter_edit.js",
-        "./song_interaction.js?v=dmg-vgm-manual-1",
-        "./song_state.js"
+        "./song_cache.js",
+        "./song_interaction.js?v=dmg-gbs-1",
+        "./song_state.js?v=dmg-gbs-1",
+        "./song_voice.js"
       ]
     },
     {
       "path": "synth-dmg/song_state.js",
       "sourcePath": "docs/synth-dmg/song_state.js",
-      "bytes": 5260,
-      "sha256": "5a699822367af8f7ec3c1af450a9409e1b7231a7e7341a7cfe4b659cc5262c7a",
+      "bytes": 6221,
+      "sha256": "e6c994bd6a20779e1d2e7883fb03acb0244a7363931c9b28a5479acd66fd0e55",
       "localImports": []
     },
     {
@@ -795,10 +869,19 @@
       ]
     },
     {
+      "path": "synth-dmg/startup.js",
+      "sourcePath": "docs/synth-dmg/startup.js",
+      "bytes": 647,
+      "sha256": "f83a2b46885395bed7bb138caf45acca4076c755c9c661eb203c1c864236c50b",
+      "localImports": [
+        "./synth.js?v=dmg-gbs-1"
+      ]
+    },
+    {
       "path": "synth-dmg/synth.css",
       "sourcePath": "docs/synth-dmg/synth.css",
-      "bytes": 24399,
-      "sha256": "be27c19bbbe13f22b3e35309dac27d1e1332b97fee43389d6f5aac4e660d7226",
+      "bytes": 29957,
+      "sha256": "3b8ad29b2986704f64bf58893d14f1dbe7ce46423860441a6a9b2f9d2e31ebd7",
       "localImports": [
         "../synth-spu/synth.css"
       ]
@@ -806,25 +889,29 @@
     {
       "path": "synth-dmg/synth.js",
       "sourcePath": "docs/synth-dmg/synth.js",
-      "bytes": 53042,
-      "sha256": "22258da4c095bf0c6fdca115f3c55592665eff799b53042114c08f5c228d544c",
+      "bytes": 60448,
+      "sha256": "5be53ad41128831465314b1eb27b0e64a86e3cdde8147216695a5847e0d3506e",
       "localImports": [
         "../synth-spu/spu_synth_visualizer.js",
         "../synth/reference_transport.js",
         "../synth/synth_expanded_tabs.js?v=huc-code-workspace-1",
         "../synth/synth_keyboard.js",
+        "../synth/synth_live_highlight.js",
         "../synth/synth_menu.js",
-        "./audio.js?v=dmg-timed-1",
+        "./audio.js?v=dmg-gbs-1",
         "./channel_bank.js?v=dmg-vgm-manual-1",
-        "./code_host.js?v=dmg-timed-1",
+        "./channel_overview.js?v=dmg-gbs-1",
+        "./channel_slots.js",
+        "./code_host.js?v=dmg-slots-1",
         "./code_live.js?v=dmg-vgm-manual-1",
         "./code_parameter_edit.js?v=dmg-vgm-manual-1",
         "./direct_sound.js",
-        "./editor.js?v=dmg-vgm-manual-1",
+        "./editor.js?v=dmg-lights-1",
+        "./gbs.js",
         "./instrument_document_edit.js",
         "./preset.js",
         "./song_audition.js?v=dmg-vgm-manual-1",
-        "./song_controls.js?v=dmg-vgm-manual-1",
+        "./song_controls.js?v=dmg-gbs-1",
         "./song_voice.js?v=dmg-vgm-manual-1",
         "./vgm_library.js?v=dmg-vgm-manual-1"
       ]
@@ -912,8 +999,8 @@
     {
       "path": "synth/synth_code_controls.js",
       "sourcePath": "docs/synth/synth_code_controls.js",
-      "bytes": 25216,
-      "sha256": "7815101843152a71eda0cd666ad9432ec17befd0e94439fdc7a724f65aa38a3f",
+      "bytes": 25484,
+      "sha256": "364e8bd6cac5460a58a03e62a9e98e8aa63e3335aae66c82dbb820774de55cc7",
       "localImports": [
         "../playground/playground_monaco.js?v=synth-code-types-1&huc-source=2&sdsp-source=1",
         "./synth_code_declarations.js?v=megacd-cdda-1"
@@ -936,13 +1023,22 @@
     {
       "path": "synth/synth_code_project.js",
       "sourcePath": "docs/synth/synth_code_project.js",
-      "bytes": 2482,
-      "sha256": "016b77a706886fe89ffcd87291606dd49a6ce6e83c002aca9ae6b674944e0821",
+      "bytes": 2751,
+      "sha256": "2a983096e60d560504324534a5a4b9c48909803664f4fd97585687c7e49afb39",
       "localImports": [
         "../js/tetorica_virtual_files/filesystem.js",
         "../js/tetorica_virtual_files/path.js",
         "../js/tetorica_virtual_files/reader.js",
         "../playground/playground_virtual_files.js"
+      ]
+    },
+    {
+      "path": "synth/synth_code_tools.js",
+      "sourcePath": "docs/synth/synth_code_tools.js",
+      "bytes": 4101,
+      "sha256": "1ca75d90b2b7c5bf26ef009f1f9f650660e7bded057d0d668fd0fc489effb829",
+      "localImports": [
+        "./synth_reference.js"
       ]
     },
     {
@@ -969,6 +1065,13 @@
       ]
     },
     {
+      "path": "synth/synth_live_highlight.js",
+      "sourcePath": "docs/synth/synth_live_highlight.js",
+      "bytes": 3330,
+      "sha256": "b4e7c5e6245820d8d6a65af984d176739f3360887b2c2928fb0117a52c689c19",
+      "localImports": []
+    },
+    {
       "path": "synth/synth_menu.js",
       "sourcePath": "docs/synth/synth_menu.js",
       "bytes": 1808,
@@ -985,6 +1088,13 @@
       ]
     },
     {
+      "path": "synth/synth_reference.js",
+      "sourcePath": "docs/synth/synth_reference.js",
+      "bytes": 3418,
+      "sha256": "f8c71ab4137926571f0ebbca57a46aa44d64a189dc5fc8de34dd3bc7b85c5b3e",
+      "localImports": []
+    },
+    {
       "path": "vgm_analyzer/gameboy_voices.js",
       "sourcePath": "docs/vgm_analyzer/gameboy_voices.js",
       "bytes": 4778,
@@ -997,6 +1107,31 @@
       "bytes": 2475,
       "sha256": "0ed850aab97071d70a9285640d5886ba28f181d45ef9ba6cf93c1937ca456dc2",
       "localImports": []
+    },
+    {
+      "path": "vgm_analyzer/gbs/cpu.js",
+      "sourcePath": "docs/vgm_analyzer/gbs/cpu.js",
+      "bytes": 5080,
+      "sha256": "a2266b93ad9de6c32f344e0430966a18c3c6b1d22cc30cc0502a46d02720087f",
+      "localImports": []
+    },
+    {
+      "path": "vgm_analyzer/gbs/driver.js",
+      "sourcePath": "docs/vgm_analyzer/gbs/driver.js",
+      "bytes": 3309,
+      "sha256": "ccebf8414d67342b7672243fd9b4393f78b63e2ee0eda862cf315ae26d47c26e",
+      "localImports": [
+        "./cpu.js"
+      ]
+    },
+    {
+      "path": "vgm_analyzer/gbs/worker.js",
+      "sourcePath": "docs/vgm_analyzer/gbs/worker.js",
+      "bytes": 297,
+      "sha256": "087638cde20c4954ee8f6a127b43329934efc3bad7519dcad859045598f30fab",
+      "localImports": [
+        "./driver.js"
+      ]
     },
     {
       "path": "vgm_analyzer/gsf/renderer.js",
@@ -1137,8 +1272,8 @@
     },
     {
       "path": "docs/js/playground_code_runtime.js",
-      "bytes": 31323,
-      "sha256": "3591bcb94db9ef91dac23b7a5a4013b9498237046f807e2cf667e8258def9c30"
+      "bytes": 31649,
+      "sha256": "299d1b807723efe27c254f2f4b9d5a66215b90dce7a6cb8c6a08acb2eb6314cc"
     },
     {
       "path": "docs/js/playground_duration.js",
@@ -1202,8 +1337,8 @@
     },
     {
       "path": "docs/js/soundchip_pitch.js",
-      "bytes": 2854,
-      "sha256": "c8bcce0f27c2500d6090b5e56660e697b8b03d7ec011cee4deba05664038bae9"
+      "bytes": 3029,
+      "sha256": "60de3152819bfbbecea5dc5f750374034afbf9b9d16615136e875e5cfebb64be"
     },
     {
       "path": "docs/js/tetorica_virtual_files/filesystem.js",
@@ -1242,18 +1377,18 @@
     },
     {
       "path": "docs/js/vgmplayer.js",
-      "bytes": 24492,
-      "sha256": "e051ba529a1e2197d5abd2b4480ad9619feaaeeafad6b331171ddb67ab610f4d"
+      "bytes": 24822,
+      "sha256": "4fdd341bb08e906f7c6cf3b22c7c51b10753002ecc3abb57971c0e3511bb27eb"
     },
     {
       "path": "docs/js/ym2612vgm.js",
-      "bytes": 126794,
-      "sha256": "483634c23d44e4870159597843a454046b818ec8251bf457189281a2c7447078"
+      "bytes": 130942,
+      "sha256": "097cfa7f650c402dac3636ce740113ae1b4117a045254c1aa3040fb31fbce93b"
     },
     {
       "path": "docs/playground/playground_cassette.js",
-      "bytes": 15027,
-      "sha256": "f1db45389873ae03f34cc237678fce9f2f8babe2cbeed19ab83cb8c83cafa7cf"
+      "bytes": 15097,
+      "sha256": "8848e13f537257076aa69a1c522555f565062bc5a1ae7e2deecd3278fcb7b0fb"
     },
     {
       "path": "docs/playground/playground_declarations.js",
@@ -1317,18 +1452,28 @@
     },
     {
       "path": "docs/synth-dmg/README.md",
-      "bytes": 32550,
-      "sha256": "2766b4eaff612fa1c926349e954141c46057511f0b474ed7cbaa872350d7cc10"
+      "bytes": 37493,
+      "sha256": "54ba2e1f5ae8b89660d64e5475f75e3989975eb3ba878d53175a0eb6d153c242"
     },
     {
       "path": "docs/synth-dmg/audio.js",
-      "bytes": 13199,
-      "sha256": "970f25819c9f3f9af8a9d87a7af851be2841a476a6d004160611e6fed25ef6d0"
+      "bytes": 13214,
+      "sha256": "9e3b2658ce3f78661ea26abf7b98df9212e130bf55009b6b32839b1c90a7554c"
     },
     {
       "path": "docs/synth-dmg/channel_bank.js",
       "bytes": 3143,
       "sha256": "80262b3eaaec910292f2f6ff4a8a204aa3cb31d0dcf2f007132dcf36633f1149"
+    },
+    {
+      "path": "docs/synth-dmg/channel_overview.js",
+      "bytes": 4746,
+      "sha256": "3d31273f592e70f1a2ed494a7fd806b90ed91d0f493057ade3ea1198a400eb1d"
+    },
+    {
+      "path": "docs/synth-dmg/channel_slots.js",
+      "bytes": 1361,
+      "sha256": "e713cf83de23186e1884364f64268e54ac3b5c0f5536c7495e3c13e347174dd2"
     },
     {
       "path": "docs/synth-dmg/code_audio.js",
@@ -1352,13 +1497,13 @@
     },
     {
       "path": "docs/synth-dmg/code_files.js",
-      "bytes": 72072,
-      "sha256": "6691b2022b5ecb770a0c6cfc37749818b4a9d53f77b34e5b8702fd903f6cd78b"
+      "bytes": 75648,
+      "sha256": "660e80641e2a45221d90f3d652f129d913caeb67f552329be9381ce65a3639a3"
     },
     {
       "path": "docs/synth-dmg/code_host.js",
-      "bytes": 5316,
-      "sha256": "2222d11d12a3d0dc020c0b608ab765c74df72a4c961db6f2c1bba202e5fee805"
+      "bytes": 5535,
+      "sha256": "50ef82ec7624abfe21a15de886326ad07d41e45d88871fcb031c0ae716e8a9dc"
     },
     {
       "path": "docs/synth-dmg/code_live.js",
@@ -1376,19 +1521,29 @@
       "sha256": "1fba54a9fa15517534441689f53956c47bda99aaab7d092cca0f28d1e07acc2f"
     },
     {
+      "path": "docs/synth-dmg/code_tools.js",
+      "bytes": 2112,
+      "sha256": "47ac10334a30eb0f57184bf33865837ed16d890def822d176b1372b7b4d2d4d9"
+    },
+    {
       "path": "docs/synth-dmg/direct_sound.js",
       "bytes": 1775,
       "sha256": "628241150e595e8bb5f49a1f80a8947100bdd63bbdb66689b80466ec70541a87"
     },
     {
       "path": "docs/synth-dmg/editor.js",
-      "bytes": 22524,
-      "sha256": "c616934fe77666983e166327ec96d97cba31216f37adede9052efaddb7d6f37a"
+      "bytes": 23002,
+      "sha256": "59d9feaa6ce64e8a3e5152014e2a583a38a3b83fdfd0587f790ad9720d0c3398"
+    },
+    {
+      "path": "docs/synth-dmg/gbs.js",
+      "bytes": 2203,
+      "sha256": "4fac8bfd73430b1a147260776eb629949d23ca20a934e82c9beda210a9d9a5e7"
     },
     {
       "path": "docs/synth-dmg/index.html",
-      "bytes": 22644,
-      "sha256": "78f7431b0e33b372b1cce3a59d5615bd1744ba245ab6f818c98d8b6e70a683db"
+      "bytes": 24480,
+      "sha256": "577afe98da3b2a793bcf392d28591ecb37d54e414daee04b64edbd0937678bdd"
     },
     {
       "path": "docs/synth-dmg/instrument.js",
@@ -1407,8 +1562,8 @@
     },
     {
       "path": "docs/synth-dmg/processor.js",
-      "bytes": 9689,
-      "sha256": "54efeefeeab610d4a8dd66552154958a7f992fcfd3dc59ec1073bb5395d146b5"
+      "bytes": 10139,
+      "sha256": "b97de0688c074e9d257d4fc12a4b32aee7b2019d6fd61b76a3320b41d189d744"
     },
     {
       "path": "docs/synth-dmg/song_audition.js",
@@ -1416,24 +1571,29 @@
       "sha256": "3aba9e3687c2ca9ead068e88e76ec497ad36ef3975ebf9db601fb90da0efda4c"
     },
     {
+      "path": "docs/synth-dmg/song_cache.js",
+      "bytes": 2803,
+      "sha256": "5e152fa557dea38708c98e6fbb6087d8fbd0c39e4470d83fb379aaae51912085"
+    },
+    {
       "path": "docs/synth-dmg/song_controls.js",
-      "bytes": 18680,
-      "sha256": "657c6ed8df4322935db115a4237bfc06f378cb7ca97511a7483b328760407e83"
+      "bytes": 20785,
+      "sha256": "65192fa57441c0d081fc8eff29ce5b3b9ec151f24236e2d6cffce50a3a205c23"
     },
     {
       "path": "docs/synth-dmg/song_interaction.js",
-      "bytes": 9673,
-      "sha256": "b4c0b4da45ae86cc15be82d8ed99395dfbe020980bb9372ca2f2321997174183"
+      "bytes": 9831,
+      "sha256": "c34f4b958c07d38db72d492b56066bf51dc78a5be9a04f404f9897351623a020"
     },
     {
       "path": "docs/synth-dmg/song_preview.js",
-      "bytes": 33664,
-      "sha256": "586296754042e7f3a5aec284606f360fdb283acfdc819b05787a1dbf12f73ca6"
+      "bytes": 35761,
+      "sha256": "137d647c6fd7742191273c6d409d2ec3d0f1cafb211b76e9d0f4eba7d04aa73c"
     },
     {
       "path": "docs/synth-dmg/song_state.js",
-      "bytes": 5260,
-      "sha256": "5a699822367af8f7ec3c1af450a9409e1b7231a7e7341a7cfe4b659cc5262c7a"
+      "bytes": 6221,
+      "sha256": "e6c994bd6a20779e1d2e7883fb03acb0244a7363931c9b28a5479acd66fd0e55"
     },
     {
       "path": "docs/synth-dmg/song_voice.js",
@@ -1441,14 +1601,19 @@
       "sha256": "b3f17223a479c6ffebe80e0b89150c32a963a05ce289db5632ae8386b7b0faf0"
     },
     {
+      "path": "docs/synth-dmg/startup.js",
+      "bytes": 647,
+      "sha256": "f83a2b46885395bed7bb138caf45acca4076c755c9c661eb203c1c864236c50b"
+    },
+    {
       "path": "docs/synth-dmg/synth.css",
-      "bytes": 24399,
-      "sha256": "be27c19bbbe13f22b3e35309dac27d1e1332b97fee43389d6f5aac4e660d7226"
+      "bytes": 29957,
+      "sha256": "3b8ad29b2986704f64bf58893d14f1dbe7ce46423860441a6a9b2f9d2e31ebd7"
     },
     {
       "path": "docs/synth-dmg/synth.js",
-      "bytes": 53042,
-      "sha256": "22258da4c095bf0c6fdca115f3c55592665eff799b53042114c08f5c228d544c"
+      "bytes": 60448,
+      "sha256": "5be53ad41128831465314b1eb27b0e64a86e3cdde8147216695a5847e0d3506e"
     },
     {
       "path": "docs/synth-dmg/vendor/monaco/LICENSE",
@@ -1572,8 +1737,8 @@
     },
     {
       "path": "docs/synth/synth_code_controls.js",
-      "bytes": 25216,
-      "sha256": "7815101843152a71eda0cd666ad9432ec17befd0e94439fdc7a724f65aa38a3f"
+      "bytes": 25484,
+      "sha256": "364e8bd6cac5460a58a03e62a9e98e8aa63e3335aae66c82dbb820774de55cc7"
     },
     {
       "path": "docs/synth/synth_code_declarations.js",
@@ -1587,8 +1752,13 @@
     },
     {
       "path": "docs/synth/synth_code_project.js",
-      "bytes": 2482,
-      "sha256": "016b77a706886fe89ffcd87291606dd49a6ce6e83c002aca9ae6b674944e0821"
+      "bytes": 2751,
+      "sha256": "2a983096e60d560504324534a5a4b9c48909803664f4fd97585687c7e49afb39"
+    },
+    {
+      "path": "docs/synth/synth_code_tools.js",
+      "bytes": 4101,
+      "sha256": "1ca75d90b2b7c5bf26ef009f1f9f650660e7bded057d0d668fd0fc489effb829"
     },
     {
       "path": "docs/synth/synth_draft_store.js",
@@ -1606,6 +1776,11 @@
       "sha256": "b7dc1daea64aa6e061bfdb2295010ee24eddaba51ab7ab6cf87c0f751be7c795"
     },
     {
+      "path": "docs/synth/synth_live_highlight.js",
+      "bytes": 3330,
+      "sha256": "b4e7c5e6245820d8d6a65af984d176739f3360887b2c2928fb0117a52c689c19"
+    },
+    {
       "path": "docs/synth/synth_menu.js",
       "bytes": 1808,
       "sha256": "7f9ee7b7cdf3df52395ddf377af7b9f885751d8661260301cdb271289b7a4c5f"
@@ -1614,6 +1789,11 @@
       "path": "docs/synth/synth_project_store.js",
       "bytes": 1835,
       "sha256": "6ec7a4b2f234285636a406170359810be96aba58de18e3f7450ac19f3eba1636"
+    },
+    {
+      "path": "docs/synth/synth_reference.js",
+      "bytes": 3418,
+      "sha256": "f8c71ab4137926571f0ebbca57a46aa44d64a189dc5fc8de34dd3bc7b85c5b3e"
     },
     {
       "path": "docs/tetorica_dmg_synth.webp",
@@ -1629,6 +1809,21 @@
       "path": "docs/vgm_analyzer/gameboy_waves.js",
       "bytes": 2475,
       "sha256": "0ed850aab97071d70a9285640d5886ba28f181d45ef9ba6cf93c1937ca456dc2"
+    },
+    {
+      "path": "docs/vgm_analyzer/gbs/cpu.js",
+      "bytes": 5080,
+      "sha256": "a2266b93ad9de6c32f344e0430966a18c3c6b1d22cc30cc0502a46d02720087f"
+    },
+    {
+      "path": "docs/vgm_analyzer/gbs/driver.js",
+      "bytes": 3309,
+      "sha256": "ccebf8414d67342b7672243fd9b4393f78b63e2ee0eda862cf315ae26d47c26e"
+    },
+    {
+      "path": "docs/vgm_analyzer/gbs/worker.js",
+      "bytes": 297,
+      "sha256": "087638cde20c4954ee8f6a127b43329934efc3bad7519dcad859045598f30fab"
     },
     {
       "path": "docs/vgm_analyzer/gsf/NOTICES.txt",
@@ -1682,8 +1877,8 @@
     },
     {
       "path": "scripts/package_itch_dmg_synth.mjs",
-      "bytes": 9182,
-      "sha256": "87116f7c9544106e3a3af9a882ae9302d3aaffa8b00fc024763d07103571d28a"
+      "bytes": 9256,
+      "sha256": "c63cc5125796035b28aed7e267dd1e44b777126ff90dfbadaf0674d49494ad68"
     },
     {
       "path": "scripts/package_itch_dmg_synth.sh",
@@ -1778,8 +1973,8 @@
   ],
   "sourceArchive": {
     "path": "sources/dmg-synth-browser-inputs.zip",
-    "bytes": 3570466,
-    "sha256": "86c8e4087e36518267aae9b028c500092b6928f8c8a68cac7e8988cd7c1434cc"
+    "bytes": 3596278,
+    "sha256": "2deabf8cfc1e7c194c85673e28a059c01c40d937b28686122ab05259a8530526"
   },
   "sourceCheck": {
     "inputs": 12,

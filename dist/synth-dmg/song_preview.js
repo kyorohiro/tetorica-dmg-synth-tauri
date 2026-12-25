@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {createSongCache} from './song_cache.js';
 import {Ym2612VGM} from '../js/ym2612vgm.js';
 import {parseVgmMetadata} from '../js/vgm_file.js';
 import {VgmPlayer} from '../js/vgmplayer.js';
 import {GameboyApuAudioEngine} from '../js/gameboyapuaudioengine.js';
 import factory from '../generated/gameboy_apu_wasm.js';
-import {createGameboySongTimeline} from './song_state.js';
-import {createGameboySongInteraction} from './song_interaction.js?v=dmg-vgm-manual-1';
+import {createGameboySongTimeline} from './song_state.js?v=dmg-gbs-1';
+import {prepareGameboySongVoice} from './song_voice.js';
+import {createGameboySongInteraction} from './song_interaction.js?v=dmg-gbs-1';
 import {patchGameboySnapshotEdit} from './code_live.js?v=dmg-vgm-manual-1';
 import {readGameboyCodeEdit} from './code_parameter_edit.js';
 
@@ -110,6 +112,7 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
   let source=null,name='',active=null,generation=0,loadGeneration=0,loadController=null,loading=false,disposed=false;
   let playback='stopped',errorMessage='',positionFrames=0,sampleRate=44100,liveEnabled=true,liveVoice=0,liveSnapshot=null;
   let seeking=null,seekCleanup=Promise.resolve(),seekPreparing=0,seekMessage='';
+  const cache=createSongCache();
   let channelMuteMask=0,nextRunId=0;
   const appliedChannelMasks=new WeakMap();
   function applyChannelMask(engine,mask=channelMuteMask,force=false) {
@@ -129,7 +132,7 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
     return Math.min(run.renderedFrames,run.basePosition+Math.floor(Math.max(0,run.context.currentTime-run.clockStart)*run.sampleRate));
   };
   function observe(force=false) {
-    if (!active || !['playing','paused'].includes(playback)) return liveSnapshot;
+    if (!active || playback!=='playing') return liveSnapshot;
     const frame=position(active),groups=new Map();let state=active.timeline.read(frame);
     // Hand controls must not jump back to an older audible value between
     // consecutive key/drag steps. Overlay only their not-yet-heard fields;
@@ -159,13 +162,13 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
   function read() {
     observe(); const frame=position(active), present=['playing','paused'].includes(playback);
     const interaction=active?{...active.interaction.read(),runId:active.runId}:null,message=interactionMessage(interaction);
-    return {playback,playing:playback==='playing',paused:playback==='paused',busy:loading||playback==='starting'||Boolean(seeking)||seekPreparing>0,loading,
+    return {seekCache:cache.read(),playback,playing:playback==='playing',paused:playback==='paused',busy:loading||playback==='starting'||Boolean(seeking)||seekPreparing>0,loading,
       hasSource:Boolean(source),name,errorMessage,sampleRate,positionFrames:frame,consumedFrames:frame,positionSeconds:frame/sampleRate,
       activityMask:active && playback==='playing' ? active.timeline.channelActivity(frame) & ~channelMuteMask : 0,
       channelEnabled:Array.from({length:4},(_,channel)=>!(channelMuteMask&(1<<channel))),channelMuteMask,
       durationSeconds:(source?.totalSamples??0)/44100,totalSamples:source?.totalSamples??0,metadata:source?.metadata??null,warnings:source?.warnings??[],
       liveKind:'song',liveEnabled,liveVoice,liveActive:Boolean(present&&liveSnapshot),liveWaiting:Boolean(playback==='starting'||present&&!liveSnapshot),
-      liveState:liveSnapshot,liveError:false,liveMessage:'',
+      retained:Boolean(liveSnapshot && (playback==='ended'||playback==='stopped')),liveState:liveSnapshot,liveError:false,liveMessage:'',
       canInteract:!message,interactionMessage:message,interaction,
       pendingDisplayEdits:active?.pendingEdits.size??0,
       canPlay:Boolean(source&&!loading&&!seeking&&!seekPreparing&&playback!=='starting'&&playback!=='playing'),canPause:playback==='playing'&&!seeking,
@@ -191,10 +194,32 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
     run.pendingEdits.clear();
     try{run.gain?.disconnect();}finally{try{run.interaction.dispose();}finally{try{run.timeline.dispose();}finally{run.engine.dispose();}}}
   }
-  function stop() {
+  // A final DAC mute or NR52 power-down can erase the instrument. Build
+  // an editor-only copy, preserving the exact timeline for Pause and Resume.
+  function lastSounds(timeline,snapshot){
+    let result;
+    for(let ch=0;ch<4;ch++){
+      const keyed=timeline.lastKey(ch);
+      if(!keyed||prepareGameboySongVoice(snapshot,ch).playable)continue;
+      result??=structuredClone(snapshot);
+      for(const field of ['registers','voice']){
+        const bytes=result[field],src=keyed[field],mask=17<<ch;
+        bytes[22]|=128;
+        bytes[21]=(bytes[21]&~mask)|(src[21]&mask);
+        for(let i=5*ch;i<5*ch+5;i++)bytes[i]=src[i];
+        if(ch===2)for(let i=32;i<48;i++)bytes[i]=src[i];
+      }
+      result.initialized=true;
+    }
+    return result?frozenSnapshot(result):snapshot;
+  }
+  function stop({retain=false}={}) {
+    // The transport rewinds independently of the editor's last audible frame.
+    const last=retain && active && !seeking ?
+      (playback==='paused'?liveSnapshot:playback==='playing'?lastSounds(active.timeline,observe(true)):null) : null;
     seeking?.controller.abort();seeking=null;seekMessage='';
     generation++;loadGeneration++;loadController?.abort();loadController=null;loading=false;
-    const old=active;active=null;release(old);positionFrames=0;liveSnapshot=null;playback='stopped';errorMessage='';emit();
+    const old=active;active=null;release(old);positionFrames=0;liveSnapshot=last;playback='stopped';errorMessage='';emit();
     return true;
   }
   async function load(bytes,nextName='') {
@@ -205,14 +230,14 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
       const prepared=await prepareGameboySongSource(bytes,{signal:controller.signal});
       if(disposed||ticket!==loadGeneration)throw aborted();
       generation++;const old=active;active=null;release(old);
-      source=prepared;name=String(nextName);positionFrames=0;liveSnapshot=null;playback='stopped';errorMessage='';
+      cache.clear();source=prepared;name=String(nextName);positionFrames=0;liveSnapshot=null;playback='stopped';errorMessage='';
       return true;
     } catch(error) {
       if(!disposed&&ticket===loadGeneration&&error?.name!=='AbortError')onStatus(`VGM load failed: ${error.message}. Previous song kept.`);
       throw error;
     } finally {if(ticket===loadGeneration){loadController=null;loading=false;emit();}}
   }
-  function clear() {checkOpen();stop();source=null;name='';emit();}
+  function clear() {checkOpen();stop();cache.clear();source=null;name='';emit();}
   function fail(error,run=null) {
     if(run&&active!==run)return;
     positionFrames=position(run??active);const old=run??active;active=null;release(old);liveSnapshot=null;
@@ -250,13 +275,13 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
         if(frames) {
           for(let i=0;i<frames;i++)if(!Number.isFinite(left[i])||!Number.isFinite(right[i]))throw new Error('DMG reference produced non-finite PCM');
           const buffer=run.context.createBuffer(2,frames,run.sampleRate);buffer.copyToChannel(left.subarray(0,frames),0);buffer.copyToChannel(right.subarray(0,frames),1);
-          const segment={buffer,frames,firstFrame:run.renderedFrames,node:null};run.renderedFrames+=frames;run.segments.push(segment);scheduleSegment(run,segment);
+          const segment={buffer,frames,firstFrame:run.renderedFrames,node:null};run.renderedFrames+=frames;cache.capture(run,run.renderedFrames);run.segments.push(segment);scheduleSegment(run,segment);
         }
         run.eof=!run.player.isPlaying()&&run.player.queuedFrames===0;
         if(!frames)break;
       }
       if(run.eof&&position(run)>=run.renderedFrames){
-        positionFrames=run.renderedFrames;liveSnapshot=run.timeline.read(positionFrames);active=null;playback='ended';release(run);emit();return;
+        positionFrames=run.renderedFrames;liveSnapshot=lastSounds(run.timeline,run.timeline.read(positionFrames));active=null;playback='ended';release(run);emit();return;
       }
       if(forceEmit||run.lastEmitTime===null||run.context.currentTime-run.lastEmitTime>=LIVE_INTERVAL){run.lastEmitTime=run.context.currentTime;emit();}
       if(active===run&&playback==='playing')run.timer=schedule(()=>{run.timer=null;pump(run);},INTERVAL);
@@ -314,6 +339,7 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
   }
   async function resume() {
     checkOpen();const run=active;if(!run||playback!=='paused'||seeking||seekPreparing)return false;
+    liveSnapshot=run.timeline.read(positionFrames);
     const ticket=++generation;playback='starting';emit();
     try {
       const [host]=await prepareHost(ticket);if(!current(ticket)||active!==run)return false;
@@ -370,6 +396,8 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
       applyChannelMask(engine,channelMuteMask,true);
       candidate={engine,timeline,interaction,player,context,output,gain:null,runId:++nextRunId,sampleRate:rate,basePosition:job.targetFrame,renderedFrames:job.targetFrame,clockStart:null,segments:[],pendingEdits:new Map(),timer:null,eof:false,released:false,lastEmitTime:null};
       engine=timeline=interaction=null;
+      job.progressFrame=cache.restore(candidate,job.targetFrame);
+      applyChannelMask(candidate.engine,channelMuteMask,true);
       const left=new Float32Array(seekChunkFrames),right=new Float32Array(seekChunkFrames);
       let chunks=0,batchStarted=nowMs();
       while(job.progressFrame<job.targetFrame) {
@@ -378,7 +406,7 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
         const frames=player.process(left,right,requested,{budgetMs:4});
         if(!Number.isInteger(frames)||frames<0||frames>requested)throw new Error('Invalid DMG seek render length');
         for(let i=0;i<frames;i++)if(!Number.isFinite(left[i])||!Number.isFinite(right[i]))throw new Error('DMG seek produced non-finite PCM');
-        job.progressFrame+=frames;candidate.timeline.read(job.progressFrame);
+        job.progressFrame+=frames;candidate.timeline.read(job.progressFrame);cache.capture(candidate,job.progressFrame);
         if(!frames&&!player.isPlaying()&&!player.queuedFrames)throw new Error('DMG seek ended before its target frame');
         if(++chunks>=8||nowMs()-batchStarted>=8||job.progressFrame===job.targetFrame) {
           emit();await yieldTask();chunks=0;batchStarted=nowMs();
@@ -458,6 +486,7 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
     checkOpen();
     if(!active||active.released||(!release&&interactionMessage()))return false;
     const planned=edits?.map(readGameboyCodeEdit);
+    if(!release||active.interaction.read().voices.length)active.manual=true;
     const result=active.interaction[method](...args);
     const applied=planned??result?.edits??[];
     rememberEdits(active,applied,result);
@@ -465,6 +494,14 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
     active.lastEmitTime=active.context.currentTime;emit();return result;
   }
   return {load,clear,play,pause,resume,stop,seek,cancelSeek,whenIdle:()=>seekCleanup,read,getState:read,
+    setCacheEnabled(value){cache.setEnabled(Boolean(value));emit();},
+    clearCache(){cache.clear();emit();},
+    editSnapshot(edit){
+      checkOpen();
+      if(!liveSnapshot||seeking||seekPreparing||loading||!['paused','stopped','ended'].includes(playback))return false;
+      liveSnapshot=frozenSnapshot(patchGameboySnapshotEdit(liveSnapshot,edit));
+      emit();return true;
+    },
     applyEdit:edit=>interact('applyEdit',[edit],{edits:[edit]}),
     applyPreset(value,{runId,...options}={}) {
       checkOpen();if(runId!==undefined&&runId!==active?.runId)return false;
@@ -487,7 +524,7 @@ export function createGameboySongPreview({getAudio,beforePlay=async()=>{},onStat
       // oscillator and the observation timeline untouched. The new mix is
       // audible after the already scheduled/queued samples have drained.
       if(active&&!active.released)applyChannelMask(active.engine,next);
-      channelMuteMask=next;emit();return read();
+      cache.clear();channelMuteMask=next;if(active)active.manual=true;emit();return read();
     },
     setLiveEnabled(value){checkOpen();if(typeof value!=='boolean')throw new TypeError('Song Live enabled must be boolean');if(value===liveEnabled)return read();observe(true);liveEnabled=value;emit();return read();},
     setLiveVoice(value){checkOpen();if(!Number.isInteger(value)||value<0||value>3)throw new RangeError('DMG song channel must be 0..3');if(value===liveVoice)return read();liveVoice=value;emit();return read();},
