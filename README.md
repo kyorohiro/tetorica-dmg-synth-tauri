@@ -177,3 +177,10 @@ publishing are separate from the local development build.
 The desktop shell is BSD-3-Clause; see [LICENSE](LICENSE). Retain the licenses
 and upstream credits in `dist/LICENSE` and `dist/licenses/` when redistributing
 the sound engine and corresponding sources.
+
+## macOS DMG notarization
+
+Run `./deploy_mac.sh` with `APPLE_PASSWORD` set in the environment to build and notarize the signed disk images.
+Use `./deploy_mac.sh --notarize-only` to process existing signed images for the configured version without rebuilding.
+DMG submission can also use a Keychain profile set via `NOTARY_PROFILE`. Valid stapled tickets skip submission.
+Stapling updates each DMG in place. Distribute only after the signature, ticket and Gatekeeper checks pass.
